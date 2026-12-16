@@ -66,6 +66,52 @@ Breaker thresholds must be tuned against fallback latency, because failures are 
 
 Known limitation: a slow provider multiplies latency through retries because there is no per-request deadline (in `slow_provider`, 3 attempts of a 60 s timeout plus retry backoff reach ~188 s before falling back, and each failure arrives > 30 s apart so the breaker never opens under `window_s: 30.0`).
 
+## Budgets and rate limits
+
+`configs/settings.yaml` (`keys`) defines per-API-key rate limits and daily UTC spend budgets (`default` applies to any key, while `overrides` maps either a hashed `api_key_id` or a raw key hashed at load time so raw keys are never stored or logged):
+
+```yaml
+keys:
+  default:
+    rpm: 60
+    daily_budget_usd: 0.50
+    on_budget_exceeded: reject
+  overrides:
+    dev-key-change-me:
+      rpm: 120
+      daily_budget_usd: 5.0
+      on_budget_exceeded: local
+```
+
+- **Rate limiting**: Each key gets an in-memory token bucket (`capacity = rpm`, refilling at `rpm / 60` tokens/s) evaluated after authentication and before cache lookup, so cache hits still count and auth failures do not. Every response includes `X-RateLimit-Limit` and `X-RateLimit-Remaining`; an empty bucket returns `429` (`rate_limit_exceeded`) with `Retry-After` rounded up to whole seconds.
+- **Daily budgets**: UTC-day spend is summed from `request_logs` (indexed on `(api_key_id, timestamp)`), cached in memory, and refreshed on startup and UTC midnight rollover. Only cost-incurring requests check `spent_today >= daily_budget_usd`; cache hits and local models are always served. Over-budget requests either return `429` (`budget_exceeded` with `Retry-After` until next UTC midnight) when `on_budget_exceeded: reject`, or downgrade to the local model (`route: "budget_downgrade"`, `X-Budget-Downgrade: true`, `cost_usd: 0`, uncached) when `on_budget_exceeded: local`.
+- **Observability**: `GET /v1/usage` returns the calling key's current rate-limit tokens, UTC-day spend, remaining budget, request/cache/downgrade/rejection counts (with 429 rejections persisted in `key_rejections`), and `resets_at` (UTC ISO). `GET /stats` includes a `by_key` aggregate keyed by `api_key_id` hash.
+- **Known limitation (concurrent overshoot)**: The budget check runs before calling the upstream provider without spend reservations, so concurrent in-flight requests for the same key can overshoot `daily_budget_usd` by at most `concurrency * cost_of_one_request`.
+
+Worked example using the dev key (`dev-key-change-me`):
+
+```powershell
+curl.exe -sS -i -X POST http://127.0.0.1:8000/v1/chat/completions -H "Authorization: Bearer dev-key-change-me" -H "Content-Type: application/json" -d '{"model":"openai/gpt-oss-120b","messages":[{"role":"user","content":"What is 2+2?"}]}'
+```
+
+```text
+HTTP/1.1 200 OK
+x-ratelimit-limit: 120
+x-ratelimit-remaining: 119
+x-cost-usd: 0.000066
+x-route: hosted
+x-routed-to: openai/gpt-oss-120b
+...
+```
+
+```powershell
+curl.exe -sS http://127.0.0.1:8000/v1/usage -H "Authorization: Bearer dev-key-change-me"
+```
+
+```json
+{"api_key_id":"57c8139db729","rpm_limit":120,"tokens_remaining":120.0,"spent_today_usd":0.000066,"daily_budget_usd":5.0,"remaining_usd":4.999934,"requests_today":1,"cache_hits_today":0,"downgrades_today":0,"rejected_today":0,"resets_at":"2026-12-17T00:00:00+00:00"}
+```
+
 ## Datasets and licences
 
 - `PolyAI/banking77`: CC-BY-4.0 (Creative Commons Attribution 4.0 International)

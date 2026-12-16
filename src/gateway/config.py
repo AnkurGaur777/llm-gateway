@@ -6,6 +6,8 @@ from typing import Any
 import yaml
 from dotenv import load_dotenv
 
+from .auth import hash_api_key
+
 
 @dataclass(frozen=True)
 class ModelConfig:
@@ -93,6 +95,27 @@ class ReliabilityConfig:
 
 
 @dataclass(frozen=True)
+class KeyLimitConfig:
+    """Rate limit and daily budget policy for an API key."""
+
+    rpm: int = 60
+    daily_budget_usd: float = 0.50
+    on_budget_exceeded: str = "reject"
+
+
+@dataclass(frozen=True)
+class KeysConfig:
+    """Default and per-key-hash overrides for rate limits and budgets."""
+
+    default: KeyLimitConfig = field(default_factory=KeyLimitConfig)
+    overrides: dict[str, KeyLimitConfig] = field(default_factory=dict)
+
+    def for_key(self, api_key_id: str) -> KeyLimitConfig:
+        """Return the effective limit policy for a hashed api_key_id."""
+        return self.overrides.get(api_key_id, self.default)
+
+
+@dataclass(frozen=True)
 class Settings:
     """Runtime settings for the LLM gateway."""
 
@@ -112,6 +135,7 @@ class Settings:
     router: RouterConfig = field(default_factory=RouterConfig)
     judge: JudgeConfig = field(default_factory=JudgeConfig)
     reliability: ReliabilityConfig = field(default_factory=ReliabilityConfig)
+    keys: KeysConfig = field(default_factory=KeysConfig)
 
 
 def _load_yaml(path: Path) -> dict[str, Any]:
@@ -236,6 +260,43 @@ def _parse_reliability(cfg: dict[str, Any]) -> ReliabilityConfig:
     )
 
 
+def _is_key_id_hash(value: str) -> bool:
+    return len(value) == 12 and all(ch in "0123456789abcdef" for ch in value)
+
+
+def _parse_key_limit(raw: dict[str, Any], base: KeyLimitConfig | None = None) -> KeyLimitConfig:
+    ref = base or KeyLimitConfig()
+    action = str(raw.get("on_budget_exceeded", ref.on_budget_exceeded)).strip().lower()
+    if action not in ("reject", "local"):
+        raise ValueError(
+            f"Invalid on_budget_exceeded '{action}'. Allowed: reject, local"
+        )
+    return KeyLimitConfig(
+        rpm=max(1, int(raw.get("rpm", ref.rpm))),
+        daily_budget_usd=max(0.0, float(raw.get("daily_budget_usd", ref.daily_budget_usd))),
+        on_budget_exceeded=action,
+    )
+
+
+def _parse_keys(cfg: dict[str, Any], api_keys: frozenset[str]) -> KeysConfig:
+    raw = cfg.get("keys") or {}
+    if not raw:
+        return KeysConfig()
+    default_cfg = _parse_key_limit(raw.get("default") or {})
+    overrides: dict[str, KeyLimitConfig] = {}
+    for raw_key, spec in (raw.get("overrides") or {}).items():
+        ident = str(raw_key).strip()
+        if not ident:
+            continue
+        # Hash raw keys on load so raw secrets are never retained or logged.
+        if ident in api_keys or not _is_key_id_hash(ident):
+            key_id = hash_api_key(ident)
+        else:
+            key_id = ident
+        overrides[key_id] = _parse_key_limit(spec or {}, base=default_cfg)
+    return KeysConfig(default=default_cfg, overrides=overrides)
+
+
 def load_settings(
     config_path: Path | None = None, env_path: Path | None = None
 ) -> Settings:
@@ -253,6 +314,7 @@ def load_settings(
     router = _parse_router(root, cfg)
     judge = _parse_judge(root, cfg)
     reliability = _parse_reliability(cfg)
+    keys = _parse_keys(cfg, api_keys)
 
     return Settings(
         root_dir=root,
@@ -271,4 +333,5 @@ def load_settings(
         router=router,
         judge=judge,
         reliability=reliability,
+        keys=keys,
     )

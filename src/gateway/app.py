@@ -15,6 +15,7 @@ from .cache.base import Cache, CacheHit
 from .cache.exact import ExactCache
 from .cache.semantic import SemanticCache
 from .config import Settings, load_settings
+from .limits import DailyUsageTracker, RateLimiter
 from .pricing import ModelPrice, compute_cost, load_pricing
 from .providers.base import Provider, ProviderResult, RateLimitError
 from .providers.groq import GroqProvider
@@ -191,6 +192,7 @@ def _failure_headers(
     attempts: int,
     fallback_from: str | None = None,
     retry_after_s: float | None = None,
+    extra_headers: dict[str, str] | None = None,
 ) -> dict[str, str]:
     headers = {
         "X-Cost-USD": "0.000000",
@@ -206,6 +208,8 @@ def _failure_headers(
     if retry_after_s is not None:
         retry_val = int(retry_after_s) if retry_after_s.is_integer() else retry_after_s
         headers["Retry-After"] = str(retry_val)
+    if extra_headers:
+        headers.update(extra_headers)
     return headers
 
 
@@ -214,6 +218,8 @@ def _compute_stats(
     pricing: dict[str, ModelPrice],
     cfg: Settings,
     resilient_providers: dict[str, ResilientProvider],
+    key_aggregates: dict[str, dict[str, float | int]],
+    usage_tracker: DailyUsageTracker,
 ) -> dict[str, Any]:
     total_requests = len(rows)
     exact_hits = sum(1 for row in rows if row[3] == "exact_hit")
@@ -235,7 +241,7 @@ def _compute_stats(
     )
 
     by_route: dict[str, dict[str, float | int]] = {}
-    for route_name in ("local", "hosted", "cache", "fallback"):
+    for route_name in ("local", "hosted", "cache", "fallback", "budget_downgrade"):
         subset = [row for row in rows if row[1] == route_name]
         count = len(subset)
         avg_cost = round(sum(float(r[6]) for r in subset) / count, 6) if count else 0.0
@@ -269,6 +275,19 @@ def _compute_stats(
             "fail_fast_rejections": int(breaker.fail_fast_rejections),
         }
 
+    by_key = {
+        key_id: {
+            "requests": int(vals["completed_requests"]) + int(vals["rejected"]),
+            "cost_usd": round(float(vals["cost_usd"]), 6),
+            "cache_hits": int(vals["cache_hits"]),
+            "downgrades": int(vals["downgrades"]),
+            "rejected": int(vals["rejected"]),
+            "spent_today_usd": round(usage_tracker.get(key_id).spent_usd, 6),
+            "daily_budget_usd": round(cfg.keys.for_key(key_id).daily_budget_usd, 6),
+        }
+        for key_id, vals in sorted(key_aggregates.items())
+    }
+
     return {
         "total_requests": total_requests,
         "exact_hits": exact_hits,
@@ -280,6 +299,7 @@ def _compute_stats(
         "by_route": by_route,
         "by_routed_to": by_routed_to,
         "by_model": by_model,
+        "by_key": by_key,
     }
 
 
@@ -356,6 +376,9 @@ def _failure_response(
     fallback_from: str | None,
     store: RequestStore,
     logger: logging.Logger,
+    usage_tracker: DailyUsageTracker,
+    is_downgrade: bool = False,
+    extra_headers: dict[str, str] | None = None,
 ) -> JSONResponse:
     if exc.circuit_open:
         status_code = 503
@@ -386,7 +409,11 @@ def _failure_response(
             cost_usd=0.0,
             latency_ms=elapsed_ms,
             status=status_code,
+            timestamp=usage_tracker.now_iso(),
         )
+    )
+    usage_tracker.record_completion(
+        api_key_id, cost_usd=0.0, is_cache_hit=False, is_downgrade=is_downgrade
     )
     logger.error(
         "provider_failure",
@@ -416,6 +443,7 @@ def _failure_response(
             attempts=attempts,
             fallback_from=fallback_from,
             retry_after_s=retry_after_s,
+            extra_headers=extra_headers,
         ),
     )
 
@@ -450,10 +478,13 @@ def create_app(
     active_exact, active_semantic = _build_caches(cfg, exact_cache, semantic_cache)
     logger = _configure_logger()
     require_api_key = make_auth_dependency(cfg.api_keys)
+    rate_limiter = RateLimiter(clock=clock)
+    usage_tracker = DailyUsageTracker(store, clock=clock)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         store.init_db()
+        usage_tracker.refresh()
         yield
 
     application = FastAPI(title="llm-gateway", lifespan=lifespan)
@@ -489,8 +520,40 @@ def create_app(
     async def stats(
         _api_key_id: str = Depends(require_api_key),
     ) -> dict[str, Any]:
-        """Return aggregate cache, cost, route, and per-model reliability statistics."""
-        return _compute_stats(store.fetch_stats(), pricing, cfg, resilient_providers)
+        """Return aggregate cache, cost, route, key, and model reliability statistics."""
+        return _compute_stats(
+            store.fetch_stats(),
+            pricing,
+            cfg,
+            resilient_providers,
+            store.fetch_key_aggregates(),
+            usage_tracker,
+        )
+
+    @application.get("/v1/usage")
+    async def usage(
+        api_key_id: str = Depends(require_api_key),
+    ) -> dict[str, Any]:
+        """Return rate-limit and UTC-day spend/count metrics for the calling key."""
+        key_cfg = cfg.keys.for_key(api_key_id)
+        day_stats = usage_tracker.get(api_key_id)
+        tokens_remaining = rate_limiter.remaining(api_key_id, key_cfg.rpm)
+        resets_at, _ = usage_tracker.resets_at_and_wait()
+        spent_today = round(day_stats.spent_usd, 6)
+        budget = round(key_cfg.daily_budget_usd, 6)
+        return {
+            "api_key_id": api_key_id,
+            "rpm_limit": key_cfg.rpm,
+            "tokens_remaining": tokens_remaining,
+            "spent_today_usd": spent_today,
+            "daily_budget_usd": budget,
+            "remaining_usd": round(max(0.0, budget - spent_today), 6),
+            "requests_today": day_stats.completed_requests + day_stats.rejected,
+            "cache_hits_today": day_stats.cache_hits,
+            "downgrades_today": day_stats.downgrades,
+            "rejected_today": day_stats.rejected,
+            "resets_at": resets_at,
+        }
 
     @application.post("/v1/chat/completions", response_model=ChatResponse)
     async def chat_completions(
@@ -499,7 +562,7 @@ def create_app(
         response: Response,
         api_key_id: str = Depends(require_api_key),
     ) -> ChatResponse | JSONResponse:
-        """Route chat requests through caches, prompt router, breakers, and fallbacks."""
+        """Route chat requests through rate limits, caches, budgets, and providers."""
         request_id: str = request.state.request_id
         requested_model = body.model or cfg.default_local_model
         if requested_model != "auto" and requested_model not in cfg.models:
@@ -511,6 +574,51 @@ def create_app(
                     "detail": f"Unknown model '{requested_model}'. Allowed models: {allowed}"
                 },
                 headers={"X-Request-ID": request_id},
+            )
+
+        key_cfg = cfg.keys.for_key(api_key_id)
+        allowed, rl_remaining, rl_retry_after = rate_limiter.consume(
+            api_key_id, key_cfg.rpm
+        )
+        rl_headers = {
+            "X-RateLimit-Limit": str(key_cfg.rpm),
+            "X-RateLimit-Remaining": str(rl_remaining),
+        }
+        if not allowed:
+            store.log_rejection(
+                api_key_id=api_key_id,
+                reason="rate_limit_exceeded",
+                timestamp=usage_tracker.now_iso(),
+            )
+            usage_tracker.record_rejection(api_key_id)
+            logger.warning(
+                "rate_limit_exceeded",
+                extra={
+                    "fields": {
+                        "request_id": request_id,
+                        "api_key_id": api_key_id,
+                        "model": requested_model,
+                        "rpm_limit": key_cfg.rpm,
+                        "retry_after_s": rl_retry_after,
+                        "rate_limited": True,
+                        "budget_exceeded": False,
+                        "budget_downgrade": False,
+                    }
+                },
+            )
+            return JSONResponse(
+                status_code=429,
+                content={
+                    "error": {
+                        "type": "rate_limit_exceeded",
+                        "message": f"Rate limit exceeded. Retry after {rl_retry_after} seconds.",
+                    }
+                },
+                headers={
+                    "Retry-After": str(rl_retry_after),
+                    "X-Request-ID": request_id,
+                    **rl_headers,
+                },
             )
 
         bypass = (
@@ -553,8 +661,14 @@ def create_app(
                     cost_usd=0.0,
                     latency_ms=elapsed_ms,
                     status=200,
+                    timestamp=usage_tracker.now_iso(),
                 )
             )
+            usage_tracker.record_completion(
+                api_key_id, cost_usd=0.0, is_cache_hit=True, is_downgrade=False
+            )
+            for hdr, val in rl_headers.items():
+                response.headers[hdr] = val
             return _response_from_completion(
                 request_id=request_id,
                 model=requested_model,
@@ -584,22 +698,105 @@ def create_app(
                 return JSONResponse(
                     status_code=502,
                     content={"detail": f"Routed model '{routed_to}' is not configured"},
-                    headers={"X-Request-ID": request_id},
+                    headers={"X-Request-ID": request_id, **rl_headers},
                 )
         else:
             routed_to = requested_model
             route_reason = "explicit"
             model_spec = cfg.models[requested_model]
 
+        route = model_spec.route
+        budget_downgrade = False
+        model_price = pricing.get(routed_to)
+        incurs_cost = (model_spec.route == "hosted") or (
+            model_price is not None
+            and (
+                model_price.input_per_1m > 0.0
+                or model_price.output_per_1m > 0.0
+            )
+        )
+        if incurs_cost:
+            spent_today = usage_tracker.get(api_key_id).spent_usd
+            if spent_today >= key_cfg.daily_budget_usd:
+                if key_cfg.on_budget_exceeded == "reject":
+                    _, wait_s = usage_tracker.resets_at_and_wait()
+                    store.log_rejection(
+                        api_key_id=api_key_id,
+                        reason="budget_exceeded",
+                        timestamp=usage_tracker.now_iso(),
+                    )
+                    usage_tracker.record_rejection(api_key_id)
+                    spent_rounded = round(spent_today, 6)
+                    budget_rounded = round(key_cfg.daily_budget_usd, 6)
+                    logger.warning(
+                        "budget_exceeded",
+                        extra={
+                            "fields": {
+                                "request_id": request_id,
+                                "api_key_id": api_key_id,
+                                "model": requested_model,
+                                "spent_usd": spent_rounded,
+                                "budget_usd": budget_rounded,
+                                "retry_after_s": wait_s,
+                                "rate_limited": False,
+                                "budget_exceeded": True,
+                                "budget_downgrade": False,
+                            }
+                        },
+                    )
+                    return JSONResponse(
+                        status_code=429,
+                        content={
+                            "error": {
+                                "type": "budget_exceeded",
+                                "message": (
+                                    f"Daily budget exceeded ({spent_rounded:.6f} "
+                                    f">= {budget_rounded:.6f} USD)."
+                                ),
+                                "spent_usd": spent_rounded,
+                                "budget_usd": budget_rounded,
+                            },
+                            "spent_usd": spent_rounded,
+                            "budget_usd": budget_rounded,
+                        },
+                        headers={
+                            "Retry-After": str(wait_s),
+                            "X-Request-ID": request_id,
+                            **rl_headers,
+                        },
+                    )
+
+                downgrade_model = (
+                    cfg.router.local_model
+                    if cfg.router.local_model in cfg.models
+                    else cfg.default_local_model
+                )
+                downgrade_spec = cfg.models.get(downgrade_model)
+                if downgrade_spec is None:
+                    return JSONResponse(
+                        status_code=502,
+                        content={
+                            "detail": f"Downgrade model '{downgrade_model}' is not configured"
+                        },
+                        headers={"X-Request-ID": request_id, **rl_headers},
+                    )
+                routed_to = downgrade_model
+                model_spec = downgrade_spec
+                route = "budget_downgrade"
+                budget_downgrade = True
+
         selected_provider = resilient_providers.get(model_spec.provider)
         if selected_provider is None:
             return JSONResponse(
                 status_code=502,
                 content={"detail": f"Provider '{model_spec.provider}' is not configured"},
-                headers={"X-Request-ID": request_id},
+                headers={"X-Request-ID": request_id, **rl_headers},
             )
 
-        route = model_spec.route
+        extra_headers = dict(rl_headers)
+        if budget_downgrade:
+            extra_headers["X-Budget-Downgrade"] = "true"
+
         cache_status = "bypass" if bypass else "miss"
         messages = [msg.model_dump() for msg in body.messages]
         fallback_from: str | None = None
@@ -637,6 +834,9 @@ def create_app(
                     fallback_from=None,
                     store=store,
                     logger=logger,
+                    usage_tracker=usage_tracker,
+                    is_downgrade=budget_downgrade,
+                    extra_headers=extra_headers,
                 )
 
             fb_spec = cfg.models[fallback_model]
@@ -657,6 +857,9 @@ def create_app(
                     fallback_from=None,
                     store=store,
                     logger=logger,
+                    usage_tracker=usage_tracker,
+                    is_downgrade=budget_downgrade,
+                    extra_headers=extra_headers,
                 )
 
             fallback_from = routed_to
@@ -687,17 +890,29 @@ def create_app(
                     fallback_from=fallback_from,
                     store=store,
                     logger=logger,
+                    usage_tracker=usage_tracker,
+                    is_downgrade=budget_downgrade,
+                    extra_headers=extra_headers,
                 )
 
-        # Never cache fallback responses to avoid polluting the original model's cache key.
-        if fallback_from is None and cfg.cache.enabled and not bypass:
+        # Never cache fallback or budget-downgrade answers under the original model key.
+        if (
+            fallback_from is None
+            and not budget_downgrade
+            and cfg.cache.enabled
+            and not bypass
+        ):
             if cfg.cache.exact_enabled and active_exact is not None:
                 active_exact.store(cache_req, result, routed_to=routed_to)
             if cfg.cache.semantic_enabled and active_semantic is not None:
                 active_semantic.store(cache_req, result, routed_to=routed_to)
 
-        cost_usd = compute_cost(
-            pricing, routed_to, result.prompt_tokens, result.completion_tokens
+        cost_usd = (
+            0.0
+            if budget_downgrade
+            else compute_cost(
+                pricing, routed_to, result.prompt_tokens, result.completion_tokens
+            )
         )
         store.log_request(
             RequestLog(
@@ -715,7 +930,11 @@ def create_app(
                 cost_usd=cost_usd,
                 latency_ms=result.latency_ms,
                 status=200,
+                timestamp=usage_tracker.now_iso(),
             )
+        )
+        usage_tracker.record_completion(
+            api_key_id, cost_usd=cost_usd, is_cache_hit=False, is_downgrade=budget_downgrade
         )
         logger.info(
             "chat_completion",
@@ -734,9 +953,15 @@ def create_app(
                     "completion_tokens": result.completion_tokens,
                     "cost_usd": cost_usd,
                     "latency_ms": round(result.latency_ms, 2),
+                    "rate_limited": False,
+                    "budget_exceeded": False,
+                    "budget_downgrade": budget_downgrade,
                 }
             },
         )
+
+        for hdr, val in extra_headers.items():
+            response.headers[hdr] = val
 
         return _response_from_completion(
             request_id=request_id,

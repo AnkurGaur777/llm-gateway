@@ -73,6 +73,28 @@ class RequestStore:
                     conn.execute(
                         f"ALTER TABLE request_logs ADD COLUMN {col} {col_def}"
                     )
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS idx_request_logs_key_ts
+                ON request_logs (api_key_id, timestamp)
+                """
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS key_rejections (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    timestamp TEXT NOT NULL,
+                    api_key_id TEXT NOT NULL,
+                    reason TEXT NOT NULL
+                )
+                """
+            )
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS idx_key_rejections_key_ts
+                ON key_rejections (api_key_id, timestamp)
+                """
+            )
 
     def log_request(self, entry: RequestLog) -> None:
         """Insert a request record into SQLite."""
@@ -129,3 +151,115 @@ class RequestStore:
                 FROM request_logs
                 """
             ).fetchall()
+
+    def log_rejection(
+        self, api_key_id: str, reason: str, timestamp: str | None = None
+    ) -> None:
+        """Record a rejected 429 request for persistent daily rejection counts."""
+        ts = timestamp or datetime.now(timezone.utc).isoformat()
+        with contextlib.closing(sqlite3.connect(self.db_path)) as conn, conn:
+            conn.execute(
+                """
+                INSERT INTO key_rejections (timestamp, api_key_id, reason)
+                VALUES (?, ?, ?)
+                """,
+                (ts, api_key_id, reason),
+            )
+
+    def fetch_daily_key_summary(
+        self, day_start: str, next_day_start: str
+    ) -> dict[str, dict[str, float | int]]:
+        """Return per-key spend and request/cache/downgrade/rejection counts for a UTC day."""
+        summary: dict[str, dict[str, float | int]] = {}
+        with contextlib.closing(sqlite3.connect(self.db_path)) as conn, conn:
+            log_rows = conn.execute(
+                """
+                SELECT
+                    api_key_id,
+                    COUNT(*),
+                    COALESCE(SUM(cost_usd), 0.0),
+                    COALESCE(SUM(CASE WHEN cache_status IN ('exact_hit', 'semantic_hit') THEN 1 ELSE 0 END), 0),
+                    COALESCE(SUM(CASE WHEN route = 'budget_downgrade' THEN 1 ELSE 0 END), 0)
+                FROM request_logs
+                WHERE timestamp >= ? AND timestamp < ?
+                GROUP BY api_key_id
+                """,
+                (day_start, next_day_start),
+            ).fetchall()
+            for key_id, count, spent, cache_hits, downgrades in log_rows:
+                summary[str(key_id)] = {
+                    "completed_requests": int(count),
+                    "spent_usd": float(spent),
+                    "cache_hits": int(cache_hits),
+                    "downgrades": int(downgrades),
+                    "rejected": 0,
+                }
+
+            rej_rows = conn.execute(
+                """
+                SELECT api_key_id, COUNT(*)
+                FROM key_rejections
+                WHERE timestamp >= ? AND timestamp < ?
+                GROUP BY api_key_id
+                """,
+                (day_start, next_day_start),
+            ).fetchall()
+            for key_id, rej_count in rej_rows:
+                entry = summary.setdefault(
+                    str(key_id),
+                    {
+                        "completed_requests": 0,
+                        "spent_usd": 0.0,
+                        "cache_hits": 0,
+                        "downgrades": 0,
+                        "rejected": 0,
+                    },
+                )
+                entry["rejected"] = int(rej_count)
+        return summary
+
+    def fetch_key_aggregates(self) -> dict[str, dict[str, float | int]]:
+        """Return all-time per-key aggregate totals across logs and rejections."""
+        summary: dict[str, dict[str, float | int]] = {}
+        with contextlib.closing(sqlite3.connect(self.db_path)) as conn, conn:
+            log_rows = conn.execute(
+                """
+                SELECT
+                    api_key_id,
+                    COUNT(*),
+                    COALESCE(SUM(cost_usd), 0.0),
+                    COALESCE(SUM(CASE WHEN cache_status IN ('exact_hit', 'semantic_hit') THEN 1 ELSE 0 END), 0),
+                    COALESCE(SUM(CASE WHEN route = 'budget_downgrade' THEN 1 ELSE 0 END), 0)
+                FROM request_logs
+                GROUP BY api_key_id
+                """
+            ).fetchall()
+            for key_id, count, spent, cache_hits, downgrades in log_rows:
+                summary[str(key_id)] = {
+                    "completed_requests": int(count),
+                    "cost_usd": float(spent),
+                    "cache_hits": int(cache_hits),
+                    "downgrades": int(downgrades),
+                    "rejected": 0,
+                }
+
+            rej_rows = conn.execute(
+                """
+                SELECT api_key_id, COUNT(*)
+                FROM key_rejections
+                GROUP BY api_key_id
+                """
+            ).fetchall()
+            for key_id, rej_count in rej_rows:
+                entry = summary.setdefault(
+                    str(key_id),
+                    {
+                        "completed_requests": 0,
+                        "cost_usd": 0.0,
+                        "cache_hits": 0,
+                        "downgrades": 0,
+                        "rejected": 0,
+                    },
+                )
+                entry["rejected"] = int(rej_count)
+        return summary

@@ -128,6 +128,17 @@ reliability:
   fallbacks:
     openai/gpt-oss-120b: llama3.2:3b
 
+keys:
+  default:
+    rpm: 60
+    daily_budget_usd: 0.50
+    on_budget_exceeded: reject
+  overrides:
+    dev-key-change-me:
+      rpm: 120
+      daily_budget_usd: 5.0
+      on_budget_exceeded: local
+
 fault_injection:
   results_dir: results/fault
   requests_per_scenario: 200
