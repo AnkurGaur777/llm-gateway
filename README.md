@@ -112,6 +112,39 @@ curl.exe -sS http://127.0.0.1:8000/v1/usage -H "Authorization: Bearer dev-key-ch
 {"api_key_id":"57c8139db729","rpm_limit":120,"tokens_remaining":120.0,"spent_today_usd":0.000066,"daily_budget_usd":5.0,"remaining_usd":4.999934,"requests_today":1,"cache_hits_today":0,"downgrades_today":0,"rejected_today":0,"resets_at":"2026-12-17T00:00:00+00:00"}
 ```
 
+## Full-gateway evaluation
+
+Run the 500-request sample (`data/workloads/default.sample500.jsonl`) through `model: "auto"` with exact and semantic caching enabled:
+
+1. Start the gateway with fresh SQLite state (`total_requests: 0` on `/stats`):
+
+```powershell
+Remove-Item data\gateway.db, data\cache_exact.db, data\cache_semantic.db -ErrorAction SilentlyContinue; uvicorn gateway.app:app --app-dir src --host 127.0.0.1 --port 8000
+```
+
+2. Execute the full-gateway workload run (resumable; refuses warm caches unless `--allow-warm-cache` is passed):
+
+```powershell
+python eval/runner.py --workload data/workloads/default.sample500.jsonl --model auto --api-key dev-key-change-me --out e2e_full
+```
+
+3. Run the statistical comparison and plotting script (`--seed 42 --resamples 10000`):
+
+```powershell
+python eval/full_eval.py --out full_eval --full-run results/runs/e2e_full.jsonl
+```
+
+| Config | Hard accuracy (95% CI) | Cost / 1k USD (95% CI) | Hosted share | Mean / p50 / p95 ms | Trunc / Err |
+| --- | --- | --- | --- | --- | --- |
+| `always_hosted` | TODO | TODO | TODO | TODO | TODO |
+| `always_local` | TODO | TODO | TODO | TODO | TODO |
+| `router_only` | TODO | TODO | TODO | TODO | TODO |
+| `router_plus_cache` | TODO | TODO | TODO | TODO | TODO |
+
+Limitations:
+- Local model latency reflects slow local/CPU execution on this PC.
+- Quality of FAQ/medium answers was not re-judged for this run; cache effects on those are reported via hit and false-hit rates only.
+
 ## Datasets and licences
 
 - `PolyAI/banking77`: CC-BY-4.0 (Creative Commons Attribution 4.0 International)

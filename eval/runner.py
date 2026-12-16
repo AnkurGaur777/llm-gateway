@@ -187,6 +187,7 @@ def _build_record(
             "completion_tokens": 0,
             "cost_usd": 0.0,
             "latency_ms": round(elapsed_ms, 2),
+            "similarity": None,
             "timestamp": timestamp,
         }
 
@@ -198,6 +199,8 @@ def _build_record(
     usage = data.get("usage") or {}
     prompt_tokens = int(usage.get("prompt_tokens", 0))
     completion_tokens = int(usage.get("completion_tokens", 0))
+    raw_similarity = data.get("similarity")
+    similarity = float(raw_similarity) if raw_similarity is not None else None
 
     return {
         "request_id": item["request_id"],
@@ -214,12 +217,39 @@ def _build_record(
         "completion_tokens": completion_tokens,
         "cost_usd": float(data.get("cost_usd", 0.0)),
         "latency_ms": round(elapsed_ms, 2),
+        "similarity": similarity,
         "timestamp": timestamp,
     }
 
 
+def check_cache_freshness(
+    client: httpx.Client,
+    headers: dict[str, str],
+    allow_warm_cache: bool = False,
+) -> bool:
+    """Verify gateway /stats reports zero prior requests unless warm cache is allowed."""
+    resp = client.get("/stats", headers=headers)
+    if resp.status_code != 200:
+        raise RuntimeError(
+            f"Failed to check gateway freshness via GET /stats (HTTP {resp.status_code})."
+        )
+    data = resp.json()
+    total_requests = int(data.get("total_requests", 0))
+    if total_requests != 0:
+        if not allow_warm_cache:
+            raise RuntimeError(
+                f"Gateway /stats reports total_requests={total_requests} != 0 "
+                "(cache/store is not fresh). Restart with clean data/*.db or pass --allow-warm-cache."
+            )
+        return True
+    return False
+
+
 def summarize_results(
-    rows: list[dict[str, Any]], model: str, run_name: str
+    rows: list[dict[str, Any]],
+    model: str,
+    run_name: str,
+    warm_cache: bool = False,
 ) -> dict[str, Any]:
     """Compute status counts, per-kind token averages, total cost, and latency."""
     # Deduplicate by request_id keeping the latest entry when summarizing resumed runs.
@@ -253,7 +283,7 @@ def summarize_results(
         else 0.0
     )
 
-    return {
+    summary: dict[str, Any] = {
         "run_name": run_name,
         "model": model,
         "total_requests": len(deduped),
@@ -265,6 +295,9 @@ def summarize_results(
         "total_cost_usd": round(total_cost, 6),
         "avg_latency_ms": avg_latency,
     }
+    if warm_cache:
+        summary["warm_cache"] = True
+    return summary
 
 
 def print_summary(summary: dict[str, Any]) -> None:
@@ -298,6 +331,8 @@ def run_experiment(
     limit: int | None = None,
     max_tokens_per_run: int | None = None,
     cache_bypass: bool = False,
+    verify_fresh_cache: bool = False,
+    allow_warm_cache: bool = False,
     transport: httpx.BaseTransport | None = None,
     clock: Callable[[], float] = time.monotonic,
     sleeper: Callable[[float], None] = time.sleep,
@@ -338,59 +373,72 @@ def run_experiment(
     session_cost = 0.0
     total_target = len(records)
     done_count = len(completed_ids & {str(r["request_id"]) for r in records})
+    warm_cache_used = False
 
-    with (
-        httpx.Client(
-            base_url=gateway_url, timeout=120.0, transport=transport
-        ) as client,
-        jsonl_path.open("a", encoding="utf-8") as out_fh,
-    ):
-        for item in pending:
-            if max_tokens_per_run is not None and session_tokens >= max_tokens_per_run:
-                print(
-                    f"Reached --max-tokens-per-run ({session_tokens}/{max_tokens_per_run}). "
-                    f"Stopping cleanly; resume with --out {out_name}."
-                )
-                break
-
-            kind = str(item["kind"])
-            payload = {
-                "model": model,
-                "messages": [{"role": "user", "content": str(item["prompt"])}],
-                "max_tokens": int(max_tokens_by_kind[kind]),
-            }
-            status_code, data, elapsed_ms, error_detail = _send_with_retries(
+    with httpx.Client(
+        base_url=gateway_url, timeout=120.0, transport=transport
+    ) as client:
+        if verify_fresh_cache:
+            warm_cache_used = check_cache_freshness(
                 client=client,
-                headers=headers,
-                payload=payload,
-                pacer=pacer,
-                retry_limit=retry_limit,
-                default_retry_wait_s=default_retry_wait_s,
-                sleeper=sleeper,
+                headers={"Authorization": f"Bearer {api_key}"},
+                allow_warm_cache=allow_warm_cache,
             )
-            record = _build_record(
-                item=item,
-                model=model,
-                status_code=status_code,
-                data=data,
-                elapsed_ms=elapsed_ms,
-                error_detail=error_detail,
-            )
-            out_fh.write(json.dumps(record, ensure_ascii=False) + "\n")
-            out_fh.flush()
+        with jsonl_path.open("a", encoding="utf-8") as out_fh:
+            for item in pending:
+                if (
+                    max_tokens_per_run is not None
+                    and session_tokens >= max_tokens_per_run
+                ):
+                    print(
+                        f"Reached --max-tokens-per-run ({session_tokens}/{max_tokens_per_run}). "
+                        f"Stopping cleanly; resume with --out {out_name}."
+                    )
+                    break
 
-            session_tokens += record["prompt_tokens"] + record["completion_tokens"]
-            session_cost += record["cost_usd"]
-            done_count += 1
-
-            if progress_every > 0 and done_count % progress_every == 0:
-                print(
-                    f"Progress: {done_count}/{total_target} | "
-                    f"tokens={session_tokens} | cost=${session_cost:.6f}"
+                kind = str(item["kind"])
+                payload = {
+                    "model": model,
+                    "messages": [{"role": "user", "content": str(item["prompt"])}],
+                    "max_tokens": int(max_tokens_by_kind[kind]),
+                }
+                status_code, data, elapsed_ms, error_detail = _send_with_retries(
+                    client=client,
+                    headers=headers,
+                    payload=payload,
+                    pacer=pacer,
+                    retry_limit=retry_limit,
+                    default_retry_wait_s=default_retry_wait_s,
+                    sleeper=sleeper,
                 )
+                record = _build_record(
+                    item=item,
+                    model=model,
+                    status_code=status_code,
+                    data=data,
+                    elapsed_ms=elapsed_ms,
+                    error_detail=error_detail,
+                )
+                out_fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+                out_fh.flush()
+
+                session_tokens += record["prompt_tokens"] + record["completion_tokens"]
+                session_cost += record["cost_usd"]
+                done_count += 1
+
+                if progress_every > 0 and done_count % progress_every == 0:
+                    print(
+                        f"Progress: {done_count}/{total_target} | "
+                        f"tokens={session_tokens} | cost=${session_cost:.6f}"
+                    )
 
     all_rows = load_jsonl(jsonl_path)
-    summary = summarize_results(all_rows, model=model, run_name=out_name)
+    summary = summarize_results(
+        all_rows,
+        model=model,
+        run_name=out_name,
+        warm_cache=warm_cache_used,
+    )
     with summary_path.open("w", encoding="utf-8") as fh:
         json.dump(summary, fh, indent=2)
         fh.write("\n")
@@ -407,6 +455,8 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--max-tokens-per-run", type=int, default=None)
     parser.add_argument("--cache-bypass", action="store_true")
+    parser.add_argument("--allow-warm-cache", action="store_true")
+    parser.add_argument("--api-key", type=str, default=None)
     return parser.parse_args()
 
 
@@ -420,23 +470,28 @@ def main() -> None:
         allowed = ", ".join(sorted(cfg["model_limits"].keys()))
         raise SystemExit(f"Model {args.model!r} missing from runner.yaml. Choose: {allowed}")
 
-    api_key = load_gateway_key(root / ".env")
+    api_key = args.api_key or load_gateway_key(root / ".env")
     workload_path = (
         args.workload if args.workload.is_absolute() else root / args.workload
     )
     results_dir = root / str(cfg["results_dir"])
 
-    run_experiment(
-        workload_path=workload_path,
-        model=args.model,
-        out_name=args.out,
-        cfg=cfg,
-        api_key=api_key,
-        results_dir=results_dir,
-        limit=args.limit,
-        max_tokens_per_run=args.max_tokens_per_run,
-        cache_bypass=args.cache_bypass,
-    )
+    try:
+        run_experiment(
+            workload_path=workload_path,
+            model=args.model,
+            out_name=args.out,
+            cfg=cfg,
+            api_key=api_key,
+            results_dir=results_dir,
+            limit=args.limit,
+            max_tokens_per_run=args.max_tokens_per_run,
+            cache_bypass=args.cache_bypass,
+            verify_fresh_cache=not args.cache_bypass,
+            allow_warm_cache=args.allow_warm_cache,
+        )
+    except RuntimeError as exc:
+        raise SystemExit(str(exc)) from exc
 
 
 if __name__ == "__main__":
