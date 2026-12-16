@@ -1,0 +1,152 @@
+{
+  "default-0358": {
+    "kind": "medium",
+    "a": "candidate",
+    "b": "reference"
+  },
+  "default-0111": {
+    "kind": "faq",
+    "a": "reference",
+    "b": "candidate"
+  },
+  "default-0860": {
+    "kind": "faq",
+    "a": "candidate",
+    "b": "reference"
+  },
+  "default-0765": {
+    "kind": "faq",
+    "a": "candidate",
+    "b": "reference"
+  },
+  "default-0691": {
+    "kind": "faq",
+    "a": "candidate",
+    "b": "reference"
+  },
+  "default-0420": {
+    "kind": "faq",
+    "a": "reference",
+    "b": "candidate"
+  },
+  "default-0342": {
+    "kind": "faq",
+    "a": "reference",
+    "b": "candidate"
+  },
+  "default-1835": {
+    "kind": "faq",
+    "a": "reference",
+    "b": "candidate"
+  },
+  "default-0314": {
+    "kind": "faq",
+    "a": "reference",
+    "b": "candidate"
+  },
+  "default-1363": {
+    "kind": "faq",
+    "a": "reference",
+    "b": "candidate"
+  },
+  "default-0145": {
+    "kind": "faq",
+    "a": "reference",
+    "b": "candidate"
+  },
+  "default-0113": {
+    "kind": "faq",
+    "a": "candidate",
+    "b": "reference"
+  },
+  "default-0317": {
+    "kind": "medium",
+    "a": "reference",
+    "b": "candidate"
+  },
+  "default-0608": {
+    "kind": "faq",
+    "a": "reference",
+    "b": "candidate"
+  },
+  "default-0753": {
+    "kind": "faq",
+    "a": "reference",
+    "b": "candidate"
+  },
+  "default-1669": {
+    "kind": "medium",
+    "a": "reference",
+    "b": "candidate"
+  },
+  "default-1984": {
+    "kind": "medium",
+    "a": "reference",
+    "b": "candidate"
+  },
+  "default-0589": {
+    "kind": "faq",
+    "a": "reference",
+    "b": "candidate"
+  },
+  "default-1359": {
+    "kind": "medium",
+    "a": "candidate",
+    "b": "reference"
+  },
+  "default-0622": {
+    "kind": "faq",
+    "a": "candidate",
+    "b": "reference"
+  },
+  "default-1447": {
+    "kind": "faq",
+    "a": "candidate",
+    "b": "reference"
+  },
+  "default-0861": {
+    "kind": "medium",
+    "a": "candidate",
+    "b": "reference"
+  },
+  "default-0038": {
+    "kind": "faq",
+    "a": "candidate",
+    "b": "reference"
+  },
+  "default-1157": {
+    "kind": "faq",
+    "a": "candidate",
+    "b": "reference"
+  },
+  "default-1234": {
+    "kind": "medium",
+    "a": "candidate",
+    "b": "reference"
+  },
+  "default-0284": {
+    "kind": "medium",
+    "a": "reference",
+    "b": "candidate"
+  },
+  "default-1074": {
+    "kind": "medium",
+    "a": "candidate",
+    "b": "reference"
+  },
+  "default-0604": {
+    "kind": "faq",
+    "a": "candidate",
+    "b": "reference"
+  },
+  "default-0506": {
+    "kind": "medium",
+    "a": "candidate",
+    "b": "reference"
+  },
+  "default-1945": {
+    "kind": "faq",
+    "a": "candidate",
+    "b": "reference"
+  }
+}

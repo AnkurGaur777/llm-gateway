@@ -1,0 +1,82 @@
+probes:
+  - id: p01
+    category: faq_with_numbers
+    expected: local
+    prompt: "My card ending 4417 was declined at 2 different ATMs, why is this happening?"
+  - id: p02
+    category: faq_with_numbers
+    expected: local
+    prompt: "I was charged 15 dollars on 3 December and I do not recognise this fee."
+  - id: p03
+    category: faq_with_numbers
+    expected: local
+    prompt: "Is my transfer of 200 euros still pending after 3 days?"
+  - id: p04
+    category: faq_with_numbers
+    expected: local
+    prompt: "I topped up 50 pounds two hours ago and it is not showing in my balance."
+
+  - id: p05
+    category: math_in_words
+    expected: hosted
+    prompt: "A farmer has twelve cows, sells five, then buys eight more. How many cows does he have now?"
+  - id: p06
+    category: math_in_words
+    expected: hosted
+    prompt: "Tom is twice as old as his sister, and his sister is three years younger than their mother, who is forty. How old is Tom?"
+  - id: p07
+    category: math_in_words
+    expected: hosted
+    prompt: "A train travels at sixty miles per hour for two and a half hours. How far does it go?"
+  - id: p08
+    category: math_in_words
+    expected: hosted
+    prompt: "Sarah shares a pizza of eight slices equally between herself and three friends. How many slices does each person get?"
+
+  - id: p09
+    category: long_faq_no_numbers
+    expected: local
+    prompt: "I have been trying to use my card for online shopping for a while now and every time I try it gets declined even though I am sure there is money in my account, can you please explain what might be going on and what I should do next?"
+  - id: p10
+    category: long_faq_no_numbers
+    expected: local
+    prompt: "My new card finally arrived in the post but the packaging looked like it had been opened before and I am a bit worried about whether it is safe to activate, what should I do in this situation?"
+
+  - id: p11
+    category: keyword_but_not_math
+    expected: local
+    prompt: "Write a short poem about how much I love autumn."
+  - id: p12
+    category: keyword_but_not_math
+    expected: local
+    prompt: "Give me a list of each planet in the solar system with one fact about it."
+  - id: p13
+    category: keyword_but_not_math
+    expected: local
+    prompt: "Summarize the total plot of Hamlet in two sentences."
+  - id: p14
+    category: keyword_but_not_math
+    expected: local
+    prompt: "What is the average lifespan of a domestic cat?"
+
+  - id: p15
+    category: reasoning_no_numbers
+    expected: hosted
+    prompt: "Explain why the sum of two odd numbers is always even."
+  - id: p16
+    category: reasoning_no_numbers
+    expected: hosted
+    prompt: "If all bloops are razzies and all razzies are lazzies, are all bloops definitely lazzies? Explain."
+  - id: p17
+    category: reasoning_no_numbers
+    expected: hosted
+    prompt: "Three people each claim a different person broke the vase and exactly one of them is lying. How can I work out who broke it?"
+
+  - id: p18
+    category: plain_math_with_digits
+    expected: hosted
+    prompt: "Alice has 12 apples and buys 8 more. How many apples does she have in total?"
+  - id: p19
+    category: plain_math_with_digits
+    expected: hosted
+    prompt: "A shirt costs 40 dollars and is on sale for 25 percent off. What is the sale price?"

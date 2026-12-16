@@ -1,0 +1,13 @@
+scope,run,kind,requests,ok,truncated,empty,error,completion_rate,accuracy_scorable,accuracy_including_incomplete,avg_prompt_tokens,avg_completion_tokens,total_cost_usd,cost_per_1k_requests_usd,p50_latency_ms,p95_latency_ms
+full,baseline_b_local,faq,300,300,0,0,0,1.0,,,37.4,255.91,0.0,0.0,8038.63,15073.07
+full,baseline_b_local,medium,125,125,0,0,0,1.0,,,39.04,445.26,0.0,0.0,13588.49,24096.38
+full,baseline_b_local,hard,75,75,0,0,0,1.0,0.733333,0.733333,85.12,168.69,0.0,0.0,5263.02,8062.45
+full,baseline_a_strong,faq,215,200,15,0,0,0.930233,,,83.53,760.83,0.100841,0.46903,2762.31,4318.9
+full,baseline_a_strong,medium,89,84,5,0,0,0.94382,,,84.49,1230.1,0.066815,0.750735,3563.24,6182.48
+full,baseline_a_strong,hard,55,55,0,0,0,1.0,0.963636,0.963636,131.78,208.51,0.007968,0.144873,1499.14,2431.65
+common,baseline_b_local,faq,215,215,0,0,0,1.0,,,37.82,267.53,0.0,0.0,8456.44,15462.08
+common,baseline_b_local,medium,89,89,0,0,0,1.0,,,38.54,454.17,0.0,0.0,13460.88,23242.27
+common,baseline_b_local,hard,55,55,0,0,0,1.0,0.727273,0.727273,86.44,163.36,0.0,0.0,4760.97,7975.62
+common,baseline_a_strong,faq,215,200,15,0,0,0.930233,,,83.53,760.83,0.100841,0.46903,2762.31,4318.9
+common,baseline_a_strong,medium,89,84,5,0,0,0.94382,,,84.49,1230.1,0.066815,0.750735,3563.24,6182.48
+common,baseline_a_strong,hard,55,55,0,0,0,1.0,0.963636,0.963636,131.78,208.51,0.007968,0.144873,1499.14,2431.65

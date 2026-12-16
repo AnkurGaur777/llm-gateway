@@ -1,0 +1,7 @@
+policy,requests,accuracy,accuracy_ci_low,accuracy_ci_high,diff_vs_hosted,diff_vs_hosted_ci_low,diff_vs_hosted_ci_high,escalation_rate,accepted_count,accepted_accuracy,false_accepts,cost_per_1k_requests_usd,mean_latency_ms,p95_latency_ms
+always_local,75,0.733333,0.626667,0.826667,-0.2,-0.306667,-0.093333,0.0,75,0.733333,20,0.0,5510.52,8062.45
+always_hosted,75,0.933333,0.866667,0.986667,0.0,0.0,0.0,1.0,0,,0,0.152976,1810.43,2734.46
+cascade_format,75,0.733333,0.626667,0.826667,-0.2,-0.306667,-0.093333,0.0,75,0.733333,20,0.0,5510.52,8062.45
+cascade_consistency,75,0.866667,0.786667,0.933333,-0.066667,-0.16,0.013667,0.093333,68,0.852941,10,0.020446,14610.17,23327.14
+cascade_unanimous,75,0.88,0.8,0.946667,-0.053333,-0.12,0.0,0.333333,50,0.9,5,0.067038,15066.67,23519.02
+oracle (unreachable upper bound),75,0.973333,0.933333,1.0,0.04,0.0,0.093333,0.266667,55,1.0,0,0.046284,5991.76,10582.92

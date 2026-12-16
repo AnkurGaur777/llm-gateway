@@ -1,0 +1,7 @@
+mix,config,requests,exact_hits,semantic_hits,misses,hit_rate,faq_hit_rate,medium_hit_rate,hard_hit_rate,false_hits,false_hit_rate,faq_false_hit_rate,hard_false_hit_rate,medium_false_hit_rate,estimated_cost_avoided_usd,cost_per_1k_without_cache_usd,cost_per_1k_with_cache_usd
+default,no_cache,2000,0,0,2000,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,unlabeled,0,0.474382,0.474382
+default,exact_only,2000,362,0,1638,0.181,0.3,0.004,0.0,0,0.0,0.0,0.0,unlabeled,0.158856,0.474382,0.394954
+default,exact_plus_semantic_0.78,2000,198,616,1186,0.407,0.67,0.02,0.0,25,0.041118,0.041118,0.0,unlabeled,0.358967,0.474382,0.294899
+default,exact_plus_semantic_0.85,2000,246,428,1326,0.337,0.555833,0.014,0.0,10,0.023641,0.023641,0.0,unlabeled,0.296819,0.474382,0.325973
+default,exact_plus_semantic_0.90,2000,272,297,1431,0.2845,0.47,0.01,0.0,5,0.017007,0.017007,0.0,unlabeled,0.250288,0.474382,0.349238
+default,exact_plus_semantic_0.95,2000,327,125,1548,0.226,0.3725,0.01,0.0,2,0.016393,0.016393,0.0,unlabeled,0.199151,0.474382,0.374807

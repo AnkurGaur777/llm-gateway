@@ -1,0 +1,48 @@
+seed: 42
+total_requests: 2000
+output_dir: data/workloads
+
+mixes:
+  default:
+    faq: 0.60
+    medium: 0.25
+    hard: 0.15
+  hard_heavy:
+    faq: 0.40
+    medium: 0.20
+    hard: 0.40
+  repeat_heavy:
+    faq: 0.80
+    medium: 0.15
+    hard: 0.05
+
+faq:
+  zipf_exponent: 1.1
+  exact_repeat_fraction: 0.25
+  paraphrase_fraction: 0.35
+
+datasets:
+  faq:
+    name: PolyAI/banking77
+    splits:
+      - train
+      - test
+  medium:
+    name: databricks/databricks-dolly-15k
+    splits:
+      - train
+  hard:
+    name: openai/gsm8k
+    config: main
+    splits:
+      - train
+      - test
+
+medium_filter:
+  categories:
+    - general_qa
+    - brainstorming
+    - creative_writing
+    - summarization
+  empty_context_only: true
+  max_prompt_chars: 400

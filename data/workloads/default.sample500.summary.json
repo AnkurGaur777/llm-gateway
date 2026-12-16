@@ -1,0 +1,10 @@
+{
+  "source_workload": "C:/Users/ankur gaur/code/Projects/AIE/LLM gateway/llm-gateway/data/workloads/default.jsonl",
+  "sample_size": 500,
+  "seed": 42,
+  "counts_by_kind": {
+    "medium": 125,
+    "faq": 300,
+    "hard": 75
+  }
+}

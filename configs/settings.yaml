@@ -1,0 +1,222 @@
+seed: 42
+
+dataset:
+  name: PolyAI/banking77
+  splits:
+    - train
+    - test
+
+pairs:
+  total: 2000
+  sample_rows: 5
+  output_path: data/pairs.csv
+
+sweep:
+  embedding_model: all-MiniLM-L6-v2
+  threshold_min: 0.50
+  threshold_max: 0.99
+  threshold_step: 0.01
+  target_false_hit_rate: 0.01
+  results_dir: results
+
+gateway:
+  ollama_base_url: http://localhost:11434
+  groq_base_url: https://api.groq.com/openai/v1
+  groq_timeout_s: 60.0
+  default_local_model: llama3.2:3b
+  request_timeout_s: 60.0
+  db_path: data/gateway.db
+  pricing_path: configs/pricing.yaml
+
+score:
+  runs_dir: results/runs
+  scores_dir: results/scores
+  numeric_tolerance: 1.0e-6
+
+models:
+  llama3.2:3b:
+    provider: ollama
+    route: local
+  llama3.1:8b:
+    provider: ollama
+    route: local
+  openai/gpt-oss-120b:
+    provider: groq
+    route: hosted
+    reasoning_effort: low
+  auto:
+    provider: auto
+    route: auto
+
+cache:
+  enabled: true
+  exact_enabled: true
+  semantic_enabled: true
+  exact_db_path: data/cache_exact.db
+  semantic_db_path: data/cache_semantic.db
+  ttl_s: 86400
+  max_entries: 10000
+  semantic_threshold: 0.90
+
+cache_experiment:
+  mixes:
+    - default
+    - hard_heavy
+    - repeat_heavy
+  workloads_dir: data/workloads
+  results_dir: results/cache
+  tmp_dir: results/tmp
+  runs_dir: results/runs
+  primary_baseline: baseline_a_strong
+  fallback_baseline: baseline_b_local
+  priced_model: openai/gpt-oss-120b
+  semantic_thresholds: [0.78, 0.85, 0.90, 0.95]
+  false_hit_examples_limit: 10
+
+router:
+  active: embedding
+  local_model: llama3.2:3b
+  hosted_model: openai/gpt-oss-120b
+  min_numbers: 2
+  max_prompt_chars: 400
+  keywords:
+    - how many
+    - how much
+    - total
+    - remaining
+    - left
+    - each
+    - per
+    - altogether
+    - percent
+    - average
+  model_path: data/router_model.joblib
+  probes_path: configs/router_probes.yaml
+  cv_folds: 5
+  results_dir: results/router
+
+cascade:
+  results_dir: results/cascade
+  bootstrap_resamples: 1000
+  local_model: llama3.2:3b
+
+judge:
+  model: gemini-3.5-flash-lite
+  temperature: 0.0
+  rpm: 12
+  daily_call_budget: 450
+  sample_size: 150
+  human_sample_size: 30
+  max_output_tokens: 400
+  results_dir: results/judge
+  runs_dir: results/runs
+  bootstrap_resamples: 1000
+
+reliability:
+  fallback_on_rate_limit: true
+  retry:
+    max_attempts: 3
+    base_delay_s: 0.5
+    max_delay_s: 8.0
+    jitter: true
+    max_retry_after_s: 20.0
+  breaker:
+    failure_threshold: 5
+    window_s: 30.0
+    cooldown_s: 20.0
+    half_open_max_calls: 1
+  fallbacks:
+    openai/gpt-oss-120b: llama3.2:3b
+
+fault_injection:
+  results_dir: results/fault
+  requests_per_scenario: 200
+  hosted_latency_ms: 1800.0
+  local_latency_ms: 7000.0
+  fault_latency_ms: 50.0
+
+hard_negative_clusters:
+  card_lifecycle:
+    - activate_my_card
+    - card_about_to_expire
+    - card_arrival
+    - card_delivery_estimate
+    - card_linking
+    - compromised_card
+    - get_physical_card
+    - getting_spare_card
+    - lost_or_stolen_card
+    - order_physical_card
+    - terminate_account
+  virtual_cards:
+    - apple_pay_or_google_pay
+    - card_linking
+    - disposable_card_limits
+    - get_disposable_virtual_card
+    - getting_virtual_card
+    - virtual_card_not_working
+  card_payments:
+    - card_acceptance
+    - card_not_working
+    - card_payment_fee_charged
+    - card_payment_not_recognised
+    - card_payment_wrong_exchange_rate
+    - contactless_not_working
+    - declined_card_payment
+    - pending_card_payment
+    - unauthorised_card_payment
+  transfers:
+    - balance_not_updated_after_bank_transfer
+    - beneficiary_not_allowed
+    - cancel_transfer
+    - declined_transfer
+    - failed_transfer
+    - pending_transfer
+    - revert_transfer
+  cash_and_atm:
+    - atm_support
+    - card_swallowed
+    - cash_withdrawal_charge
+    - cash_withdrawal_not_recognised
+    - declined_cash_withdrawal
+    - pending_cash_withdrawal
+    - wrong_amount_of_cash_received
+    - wrong_exchange_rate_for_cash_withdrawal
+  top_ups:
+    - automatic_top_up
+    - pending_top_up
+    - top_up_by_bank_transfer_charge
+    - top_up_by_card_charge
+    - top_up_by_cash_or_cheque
+    - top_up_failed
+    - top_up_limits
+    - top_up_reverted
+    - verify_top_up
+  charges_and_refunds:
+    - card_payment_fee_charged
+    - direct_debit_payment_not_recognised
+    - exchange_charge
+    - extra_charge_on_statement
+    - receipt_not_sent_by_merchant
+    - refund_not_showing_up
+    - request_refund
+    - unexpected_charge
+  currency_exchange:
+    - card_payment_wrong_exchange_rate
+    - exchange_charge
+    - exchange_rate
+    - exchange_via_app
+    - fiat_currency_support
+    - supported_cards_and_currencies
+    - wrong_exchange_rate_for_cash_withdrawal
+  security_and_identity:
+    - change_pin
+    - compromised_card
+    - edit_personal_details
+    - lost_or_stolen_card
+    - lost_or_stolen_phone
+    - passcode_forgotten
+    - pin_blocked
+    - verify_my_identity
+    - verify_source_of_funds
+    - why_verify_identity

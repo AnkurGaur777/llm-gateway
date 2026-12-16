@@ -1,0 +1,244 @@
+{
+  "embedding_model_loaded": true,
+  "probes": [
+    {
+      "id": "p01",
+      "category": "faq_with_numbers",
+      "expected": "local",
+      "rule_decision": "hosted",
+      "rule_reason": "numbers>=2",
+      "rule_match": false,
+      "embedding_decision": "local",
+      "embedding_reason": "embedding_p=0.05",
+      "embedding_match": true
+    },
+    {
+      "id": "p02",
+      "category": "faq_with_numbers",
+      "expected": "local",
+      "rule_decision": "hosted",
+      "rule_reason": "numbers>=2",
+      "rule_match": false,
+      "embedding_decision": "local",
+      "embedding_reason": "embedding_p=0.04",
+      "embedding_match": true
+    },
+    {
+      "id": "p03",
+      "category": "faq_with_numbers",
+      "expected": "local",
+      "rule_decision": "hosted",
+      "rule_reason": "numbers>=2",
+      "rule_match": false,
+      "embedding_decision": "local",
+      "embedding_reason": "embedding_p=0.03",
+      "embedding_match": true
+    },
+    {
+      "id": "p04",
+      "category": "faq_with_numbers",
+      "expected": "local",
+      "rule_decision": "local",
+      "rule_reason": "default_local",
+      "rule_match": true,
+      "embedding_decision": "local",
+      "embedding_reason": "embedding_p=0.04",
+      "embedding_match": true
+    },
+    {
+      "id": "p05",
+      "category": "math_in_words",
+      "expected": "hosted",
+      "rule_decision": "hosted",
+      "rule_reason": "keyword:how many",
+      "rule_match": true,
+      "embedding_decision": "hosted",
+      "embedding_reason": "embedding_p=0.70",
+      "embedding_match": true
+    },
+    {
+      "id": "p06",
+      "category": "math_in_words",
+      "expected": "hosted",
+      "rule_decision": "local",
+      "rule_reason": "default_local",
+      "rule_match": false,
+      "embedding_decision": "hosted",
+      "embedding_reason": "embedding_p=0.84",
+      "embedding_match": true
+    },
+    {
+      "id": "p07",
+      "category": "math_in_words",
+      "expected": "hosted",
+      "rule_decision": "hosted",
+      "rule_reason": "keyword:per",
+      "rule_match": true,
+      "embedding_decision": "hosted",
+      "embedding_reason": "embedding_p=0.60",
+      "embedding_match": true
+    },
+    {
+      "id": "p08",
+      "category": "math_in_words",
+      "expected": "hosted",
+      "rule_decision": "hosted",
+      "rule_reason": "keyword:how many",
+      "rule_match": true,
+      "embedding_decision": "hosted",
+      "embedding_reason": "embedding_p=0.81",
+      "embedding_match": true
+    },
+    {
+      "id": "p09",
+      "category": "long_faq_no_numbers",
+      "expected": "local",
+      "rule_decision": "local",
+      "rule_reason": "default_local",
+      "rule_match": true,
+      "embedding_decision": "local",
+      "embedding_reason": "embedding_p=0.02",
+      "embedding_match": true
+    },
+    {
+      "id": "p10",
+      "category": "long_faq_no_numbers",
+      "expected": "local",
+      "rule_decision": "local",
+      "rule_reason": "default_local",
+      "rule_match": true,
+      "embedding_decision": "local",
+      "embedding_reason": "embedding_p=0.01",
+      "embedding_match": true
+    },
+    {
+      "id": "p11",
+      "category": "keyword_but_not_math",
+      "expected": "local",
+      "rule_decision": "hosted",
+      "rule_reason": "keyword:how much",
+      "rule_match": false,
+      "embedding_decision": "local",
+      "embedding_reason": "embedding_p=0.06",
+      "embedding_match": true
+    },
+    {
+      "id": "p12",
+      "category": "keyword_but_not_math",
+      "expected": "local",
+      "rule_decision": "hosted",
+      "rule_reason": "keyword:each",
+      "rule_match": false,
+      "embedding_decision": "local",
+      "embedding_reason": "embedding_p=0.04",
+      "embedding_match": true
+    },
+    {
+      "id": "p13",
+      "category": "keyword_but_not_math",
+      "expected": "local",
+      "rule_decision": "hosted",
+      "rule_reason": "keyword:total",
+      "rule_match": false,
+      "embedding_decision": "local",
+      "embedding_reason": "embedding_p=0.16",
+      "embedding_match": true
+    },
+    {
+      "id": "p14",
+      "category": "keyword_but_not_math",
+      "expected": "local",
+      "rule_decision": "hosted",
+      "rule_reason": "keyword:average",
+      "rule_match": false,
+      "embedding_decision": "local",
+      "embedding_reason": "embedding_p=0.14",
+      "embedding_match": true
+    },
+    {
+      "id": "p15",
+      "category": "reasoning_no_numbers",
+      "expected": "hosted",
+      "rule_decision": "local",
+      "rule_reason": "default_local",
+      "rule_match": false,
+      "embedding_decision": "local",
+      "embedding_reason": "embedding_p=0.16",
+      "embedding_match": false
+    },
+    {
+      "id": "p16",
+      "category": "reasoning_no_numbers",
+      "expected": "hosted",
+      "rule_decision": "local",
+      "rule_reason": "default_local",
+      "rule_match": false,
+      "embedding_decision": "local",
+      "embedding_reason": "embedding_p=0.22",
+      "embedding_match": false
+    },
+    {
+      "id": "p17",
+      "category": "reasoning_no_numbers",
+      "expected": "hosted",
+      "rule_decision": "hosted",
+      "rule_reason": "keyword:each",
+      "rule_match": true,
+      "embedding_decision": "local",
+      "embedding_reason": "embedding_p=0.28",
+      "embedding_match": false
+    },
+    {
+      "id": "p18",
+      "category": "plain_math_with_digits",
+      "expected": "hosted",
+      "rule_decision": "hosted",
+      "rule_reason": "numbers>=2",
+      "rule_match": true,
+      "embedding_decision": "hosted",
+      "embedding_reason": "embedding_p=0.77",
+      "embedding_match": true
+    },
+    {
+      "id": "p19",
+      "category": "plain_math_with_digits",
+      "expected": "hosted",
+      "rule_decision": "hosted",
+      "rule_reason": "numbers>=2",
+      "rule_match": true,
+      "embedding_decision": "hosted",
+      "embedding_reason": "embedding_p=0.65",
+      "embedding_match": true
+    }
+  ],
+  "summary": {
+    "rule_router": {
+      "total_probes": 19,
+      "overall_accuracy": 0.473684,
+      "accuracy_by_category": {
+        "faq_with_numbers": 0.25,
+        "math_in_words": 0.75,
+        "long_faq_no_numbers": 1.0,
+        "keyword_but_not_math": 0.0,
+        "reasoning_no_numbers": 0.333333,
+        "plain_math_with_digits": 1.0
+      },
+      "wasted_spend": 7,
+      "quality_risk": 3
+    },
+    "embedding_router": {
+      "total_probes": 19,
+      "overall_accuracy": 0.842105,
+      "accuracy_by_category": {
+        "faq_with_numbers": 1.0,
+        "math_in_words": 1.0,
+        "long_faq_no_numbers": 1.0,
+        "keyword_but_not_math": 1.0,
+        "reasoning_no_numbers": 0.0,
+        "plain_math_with_digits": 1.0
+      },
+      "wasted_spend": 0,
+      "quality_risk": 3
+    }
+  }
+}

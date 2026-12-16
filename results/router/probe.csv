@@ -1,0 +1,20 @@
+id,category,expected,rule_decision,rule_reason,rule_match,embedding_decision,embedding_reason,embedding_match
+p01,faq_with_numbers,local,hosted,numbers>=2,False,local,embedding_p=0.05,True
+p02,faq_with_numbers,local,hosted,numbers>=2,False,local,embedding_p=0.04,True
+p03,faq_with_numbers,local,hosted,numbers>=2,False,local,embedding_p=0.03,True
+p04,faq_with_numbers,local,local,default_local,True,local,embedding_p=0.04,True
+p05,math_in_words,hosted,hosted,keyword:how many,True,hosted,embedding_p=0.70,True
+p06,math_in_words,hosted,local,default_local,False,hosted,embedding_p=0.84,True
+p07,math_in_words,hosted,hosted,keyword:per,True,hosted,embedding_p=0.60,True
+p08,math_in_words,hosted,hosted,keyword:how many,True,hosted,embedding_p=0.81,True
+p09,long_faq_no_numbers,local,local,default_local,True,local,embedding_p=0.02,True
+p10,long_faq_no_numbers,local,local,default_local,True,local,embedding_p=0.01,True
+p11,keyword_but_not_math,local,hosted,keyword:how much,False,local,embedding_p=0.06,True
+p12,keyword_but_not_math,local,hosted,keyword:each,False,local,embedding_p=0.04,True
+p13,keyword_but_not_math,local,hosted,keyword:total,False,local,embedding_p=0.16,True
+p14,keyword_but_not_math,local,hosted,keyword:average,False,local,embedding_p=0.14,True
+p15,reasoning_no_numbers,hosted,local,default_local,False,local,embedding_p=0.16,False
+p16,reasoning_no_numbers,hosted,local,default_local,False,local,embedding_p=0.22,False
+p17,reasoning_no_numbers,hosted,hosted,keyword:each,True,local,embedding_p=0.28,False
+p18,plain_math_with_digits,hosted,hosted,numbers>=2,True,hosted,embedding_p=0.77,True
+p19,plain_math_with_digits,hosted,hosted,numbers>=2,True,hosted,embedding_p=0.65,True

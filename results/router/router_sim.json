@@ -1,0 +1,101 @@
+{
+  "workload": "C:/Users/ankur gaur/code/Projects/AIE/LLM gateway/llm-gateway/data/workloads/default.sample500.jsonl",
+  "local_run": "baseline_b_local",
+  "hosted_run": "baseline_a_strong",
+  "total_workload_requests": 500,
+  "joined_ok_requests": 486,
+  "excluded_requests": 14,
+  "target_note": "Target (kind == 'hard') is a proxy for difficulty.",
+  "router_target_metrics": {
+    "rule_router": {
+      "precision": 0.925,
+      "recall": 0.986667
+    },
+    "embedding_router": {
+      "precision": 0.986111,
+      "recall": 0.946667
+    }
+  },
+  "policies": [
+    {
+      "policy": "always_local",
+      "requests": 486,
+      "hosted_share": 0.0,
+      "faq_hosted_share": 0.0,
+      "medium_hosted_share": 0.0,
+      "hard_hosted_share": 0.0,
+      "hard_accuracy": 0.733333,
+      "completion_rate": 1.0,
+      "cost_per_1k_requests_usd": 0.0,
+      "wasted_faq_hosted": 0,
+      "wasted_medium_hosted": 0,
+      "wasted_hosted_total": 0,
+      "target_precision": null,
+      "target_recall": null
+    },
+    {
+      "policy": "always_hosted",
+      "requests": 486,
+      "hosted_share": 1.0,
+      "faq_hosted_share": 1.0,
+      "medium_hosted_share": 1.0,
+      "hard_hosted_share": 1.0,
+      "hard_accuracy": 0.933333,
+      "completion_rate": 1.0,
+      "cost_per_1k_requests_usd": 0.474142,
+      "wasted_faq_hosted": 288,
+      "wasted_medium_hosted": 123,
+      "wasted_hosted_total": 411,
+      "target_precision": null,
+      "target_recall": null
+    },
+    {
+      "policy": "rule_router",
+      "requests": 486,
+      "hosted_share": 0.164609,
+      "faq_hosted_share": 0.006944,
+      "medium_hosted_share": 0.03252,
+      "hard_hosted_share": 0.986667,
+      "hard_accuracy": 0.946667,
+      "completion_rate": 1.0,
+      "cost_per_1k_requests_usd": 0.027822,
+      "wasted_faq_hosted": 2,
+      "wasted_medium_hosted": 4,
+      "wasted_hosted_total": 6,
+      "target_precision": 0.925,
+      "target_recall": 0.986667
+    },
+    {
+      "policy": "embedding_router",
+      "requests": 486,
+      "hosted_share": 0.148148,
+      "faq_hosted_share": 0.0,
+      "medium_hosted_share": 0.00813,
+      "hard_hosted_share": 0.946667,
+      "hard_accuracy": 0.893333,
+      "completion_rate": 1.0,
+      "cost_per_1k_requests_usd": 0.022512,
+      "wasted_faq_hosted": 0,
+      "wasted_medium_hosted": 1,
+      "wasted_hosted_total": 1,
+      "target_precision": 0.986111,
+      "target_recall": 0.946667
+    },
+    {
+      "policy": "oracle (unreachable upper bound)",
+      "requests": 486,
+      "hosted_share": 0.041152,
+      "faq_hosted_share": 0.0,
+      "medium_hosted_share": 0.0,
+      "hard_hosted_share": 0.266667,
+      "hard_accuracy": 0.973333,
+      "completion_rate": 1.0,
+      "cost_per_1k_requests_usd": 0.007143,
+      "wasted_faq_hosted": 0,
+      "wasted_medium_hosted": 0,
+      "wasted_hosted_total": 0,
+      "target_precision": null,
+      "target_recall": null
+    }
+  ]
+}

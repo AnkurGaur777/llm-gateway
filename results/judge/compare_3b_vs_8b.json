@@ -1,0 +1,60 @@
+{
+  "a_name": "judge_e2e",
+  "b_name": "judge_8b",
+  "common_pairs": 150,
+  "bootstrap_resamples": 1000,
+  "seed": 42,
+  "by_kind": {
+    "faq": {
+      "pairs": 105,
+      "a_wins": 10,
+      "a_ties": 7,
+      "a_losses": 88,
+      "a_retention": 0.161905,
+      "b_wins": 14,
+      "b_ties": 16,
+      "b_losses": 75,
+      "b_retention": 0.285714,
+      "diff_b_minus_a": 0.12381,
+      "diff_ci_low": 0.066667,
+      "diff_ci_high": 0.2,
+      "improved": 14,
+      "worse": 1,
+      "same": 90
+    },
+    "medium": {
+      "pairs": 45,
+      "a_wins": 4,
+      "a_ties": 4,
+      "a_losses": 37,
+      "a_retention": 0.177778,
+      "b_wins": 3,
+      "b_ties": 3,
+      "b_losses": 39,
+      "b_retention": 0.133333,
+      "diff_b_minus_a": -0.044444,
+      "diff_ci_low": -0.133333,
+      "diff_ci_high": 0.044444,
+      "improved": 3,
+      "worse": 4,
+      "same": 38
+    }
+  },
+  "overall": {
+    "pairs": 150,
+    "a_wins": 14,
+    "a_ties": 11,
+    "a_losses": 125,
+    "a_retention": 0.166667,
+    "b_wins": 17,
+    "b_ties": 19,
+    "b_losses": 114,
+    "b_retention": 0.24,
+    "diff_b_minus_a": 0.073333,
+    "diff_ci_low": 0.02,
+    "diff_ci_high": 0.133333,
+    "improved": 17,
+    "worse": 5,
+    "same": 128
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "run_name": "baseline_b_local",
+  "model": "llama3.2:3b",
+  "total_requests": 500,
+  "counts_by_status": {
+    "ok": 500
+  },
+  "avg_tokens_by_kind": {
+    "faq": {
+      "count": 300,
+      "avg_prompt_tokens": 37.4,
+      "avg_completion_tokens": 255.91
+    },
+    "hard": {
+      "count": 75,
+      "avg_prompt_tokens": 85.12,
+      "avg_completion_tokens": 168.69
+    },
+    "medium": {
+      "count": 125,
+      "avg_prompt_tokens": 39.04,
+      "avg_completion_tokens": 445.26
+    }
+  },
+  "total_prompt_tokens": 22483,
+  "total_completion_tokens": 145082,
+  "total_tokens": 167565,
+  "total_cost_usd": 0.0,
+  "avg_latency_ms": 8947.22
+}

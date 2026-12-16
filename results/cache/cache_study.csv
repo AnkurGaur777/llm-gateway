@@ -1,0 +1,16 @@
+mix,config,requests,exact_hits,semantic_hits,misses,hit_rate,faq_hit_rate,medium_hit_rate,hard_hit_rate,false_hits,false_hit_rate,faq_false_hit_rate,hard_false_hit_rate,medium_false_hit_rate,estimated_cost_avoided_usd,cost_per_1k_without_cache_usd,cost_per_1k_with_cache_usd
+default,no_cache,2000,0,0,2000,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,unlabeled,0,0.472835,0.472835
+default,exact_only,2000,362,0,1638,0.181,0.3,0.004,0.0,0,0.0,0.0,0.0,unlabeled,0.159507,0.472835,0.393081
+default,exact_plus_semantic_0.70,2000,146,799,1055,0.4725,0.773333,0.034,0.0,67,0.085459,0.085459,0.0,unlabeled,0.420001,0.472835,0.262834
+default,exact_plus_semantic_0.78,2000,198,616,1186,0.407,0.67,0.02,0.0,25,0.041118,0.041118,0.0,unlabeled,0.360356,0.472835,0.292656
+default,exact_plus_semantic_0.85,2000,246,428,1326,0.337,0.555833,0.014,0.0,10,0.023641,0.023641,0.0,unlabeled,0.297987,0.472835,0.323841
+hard_heavy,no_cache,2000,0,0,2000,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,unlabeled,0,0.386407,0.386407
+hard_heavy,exact_only,2000,194,0,1806,0.097,0.24,0.005,0.0,0,0.0,0.0,0.0,unlabeled,0.085766,0.386407,0.343524
+hard_heavy,exact_plus_semantic_0.70,2000,92,490,1418,0.291,0.7125,0.0275,0.00125,30,0.06237,0.060417,1.0,unlabeled,0.258545,0.386407,0.257134
+hard_heavy,exact_plus_semantic_0.78,2000,120,374,1506,0.247,0.61125,0.0125,0.0,9,0.024259,0.024259,0.0,unlabeled,0.218366,0.386407,0.277224
+hard_heavy,exact_plus_semantic_0.85,2000,142,259,1599,0.2005,0.49625,0.01,0.0,1,0.003891,0.003891,0.0,unlabeled,0.177238,0.386407,0.297788
+repeat_heavy,no_cache,2000,0,0,2000,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,unlabeled,0,0.470653,0.470653
+repeat_heavy,exact_only,2000,557,0,1443,0.2785,0.346875,0.006667,0.0,0,0.0,0.0,0.0,unlabeled,0.2451,0.470653,0.348103
+repeat_heavy,exact_plus_semantic_0.70,2000,184,1085,731,0.6345,0.789375,0.02,0.0,89,0.082331,0.082331,0.0,unlabeled,0.558847,0.470653,0.19123
+repeat_heavy,exact_plus_semantic_0.78,2000,259,867,874,0.563,0.70125,0.013333,0.0,35,0.040462,0.040462,0.0,unlabeled,0.495467,0.470653,0.22292
+repeat_heavy,exact_plus_semantic_0.85,2000,336,604,1060,0.47,0.585625,0.01,0.0,12,0.0199,0.0199,0.0,unlabeled,0.413518,0.470653,0.263894

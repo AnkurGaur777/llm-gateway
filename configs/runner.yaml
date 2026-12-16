@@ -1,0 +1,24 @@
+gateway_url: http://127.0.0.1:8000
+results_dir: results/runs
+progress_every: 10
+retry_limit: 3
+default_retry_wait_s: 60
+
+max_tokens_by_kind:
+  faq: 1500
+  medium: 2500
+  hard: 2000
+
+model_limits:
+  openai/gpt-oss-120b:
+    rpm: 25
+    tpm: 6500
+  llama3.2:3b:
+    rpm: 60
+    tpm: 100000
+  llama3.1:8b:
+    rpm: 30
+    tpm: 100000
+  auto:
+    rpm: 25
+    tpm: 6500

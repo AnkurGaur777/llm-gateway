@@ -1,0 +1,6 @@
+policy,requests,hosted_share,faq_hosted_share,medium_hosted_share,hard_hosted_share,hard_accuracy,completion_rate,cost_per_1k_requests_usd,wasted_faq_hosted,wasted_medium_hosted,wasted_hosted_total,target_precision,target_recall
+always_local,486,0.0,0.0,0.0,0.0,0.733333,1.0,0.0,0,0,0,,
+always_hosted,486,1.0,1.0,1.0,1.0,0.933333,1.0,0.474142,288,123,411,,
+rule_router,486,0.164609,0.006944,0.03252,0.986667,0.946667,1.0,0.027822,2,4,6,0.925,0.986667
+embedding_router,486,0.148148,0.0,0.00813,0.946667,0.893333,1.0,0.022512,0,1,1,0.986111,0.946667
+oracle (unreachable upper bound),486,0.041152,0.0,0.0,0.266667,0.973333,1.0,0.007143,0,0,0,,

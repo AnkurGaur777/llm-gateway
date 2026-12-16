@@ -1,0 +1,3 @@
+window_s,requests_to_open,hosted_provider_calls,fail_fast_rejections,wasted_probes,seconds_to_recover,p95_latency_ms
+30.0,59,312,6,2,1.7099,8418.98
+120.0,5,166,44,20,15.042,7531.46

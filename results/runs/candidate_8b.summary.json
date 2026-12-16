@@ -1,0 +1,25 @@
+{
+  "run_name": "candidate_8b",
+  "model": "llama3.1:8b",
+  "total_requests": 150,
+  "counts_by_status": {
+    "ok": 150
+  },
+  "avg_tokens_by_kind": {
+    "faq": {
+      "count": 105,
+      "avg_prompt_tokens": 21.82,
+      "avg_completion_tokens": 212.43
+    },
+    "medium": {
+      "count": 45,
+      "avg_prompt_tokens": 26.4,
+      "avg_completion_tokens": 443.51
+    }
+  },
+  "total_prompt_tokens": 3479,
+  "total_completion_tokens": 42263,
+  "total_tokens": 45742,
+  "total_cost_usd": 0.0,
+  "avg_latency_ms": 22291.12
+}

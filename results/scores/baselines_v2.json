@@ -1,0 +1,212 @@
+{
+  "workload": "C:/Users/ankur gaur/code/Projects/AIE/LLM gateway/llm-gateway/data/workloads/default.sample500.jsonl",
+  "runs": [
+    "baseline_b_local",
+    "baseline_a_strong"
+  ],
+  "common_set_size": 359,
+  "full": {
+    "baseline_b_local": {
+      "faq": {
+        "requests": 300,
+        "ok": 300,
+        "truncated": 0,
+        "empty": 0,
+        "error": 0,
+        "completion_rate": 1.0,
+        "accuracy_scorable": null,
+        "accuracy_including_incomplete": null,
+        "avg_prompt_tokens": 37.4,
+        "avg_completion_tokens": 255.91,
+        "total_cost_usd": 0.0,
+        "cost_per_1k_requests_usd": 0.0,
+        "p50_latency_ms": 8038.63,
+        "p95_latency_ms": 15073.07
+      },
+      "medium": {
+        "requests": 125,
+        "ok": 125,
+        "truncated": 0,
+        "empty": 0,
+        "error": 0,
+        "completion_rate": 1.0,
+        "accuracy_scorable": null,
+        "accuracy_including_incomplete": null,
+        "avg_prompt_tokens": 39.04,
+        "avg_completion_tokens": 445.26,
+        "total_cost_usd": 0.0,
+        "cost_per_1k_requests_usd": 0.0,
+        "p50_latency_ms": 13588.49,
+        "p95_latency_ms": 24096.38
+      },
+      "hard": {
+        "requests": 75,
+        "ok": 75,
+        "truncated": 0,
+        "empty": 0,
+        "error": 0,
+        "completion_rate": 1.0,
+        "accuracy_scorable": 0.733333,
+        "accuracy_including_incomplete": 0.733333,
+        "avg_prompt_tokens": 85.12,
+        "avg_completion_tokens": 168.69,
+        "total_cost_usd": 0.0,
+        "cost_per_1k_requests_usd": 0.0,
+        "p50_latency_ms": 5263.02,
+        "p95_latency_ms": 8062.45
+      }
+    },
+    "baseline_a_strong": {
+      "faq": {
+        "requests": 215,
+        "ok": 200,
+        "truncated": 15,
+        "empty": 0,
+        "error": 0,
+        "completion_rate": 0.930233,
+        "accuracy_scorable": null,
+        "accuracy_including_incomplete": null,
+        "avg_prompt_tokens": 83.53,
+        "avg_completion_tokens": 760.83,
+        "total_cost_usd": 0.100841,
+        "cost_per_1k_requests_usd": 0.46903,
+        "p50_latency_ms": 2762.31,
+        "p95_latency_ms": 4318.9
+      },
+      "medium": {
+        "requests": 89,
+        "ok": 84,
+        "truncated": 5,
+        "empty": 0,
+        "error": 0,
+        "completion_rate": 0.94382,
+        "accuracy_scorable": null,
+        "accuracy_including_incomplete": null,
+        "avg_prompt_tokens": 84.49,
+        "avg_completion_tokens": 1230.1,
+        "total_cost_usd": 0.066815,
+        "cost_per_1k_requests_usd": 0.750735,
+        "p50_latency_ms": 3563.24,
+        "p95_latency_ms": 6182.48
+      },
+      "hard": {
+        "requests": 55,
+        "ok": 55,
+        "truncated": 0,
+        "empty": 0,
+        "error": 0,
+        "completion_rate": 1.0,
+        "accuracy_scorable": 0.963636,
+        "accuracy_including_incomplete": 0.963636,
+        "avg_prompt_tokens": 131.78,
+        "avg_completion_tokens": 208.51,
+        "total_cost_usd": 0.007968,
+        "cost_per_1k_requests_usd": 0.144873,
+        "p50_latency_ms": 1499.14,
+        "p95_latency_ms": 2431.65
+      }
+    }
+  },
+  "common": {
+    "baseline_b_local": {
+      "faq": {
+        "requests": 215,
+        "ok": 215,
+        "truncated": 0,
+        "empty": 0,
+        "error": 0,
+        "completion_rate": 1.0,
+        "accuracy_scorable": null,
+        "accuracy_including_incomplete": null,
+        "avg_prompt_tokens": 37.82,
+        "avg_completion_tokens": 267.53,
+        "total_cost_usd": 0.0,
+        "cost_per_1k_requests_usd": 0.0,
+        "p50_latency_ms": 8456.44,
+        "p95_latency_ms": 15462.08
+      },
+      "medium": {
+        "requests": 89,
+        "ok": 89,
+        "truncated": 0,
+        "empty": 0,
+        "error": 0,
+        "completion_rate": 1.0,
+        "accuracy_scorable": null,
+        "accuracy_including_incomplete": null,
+        "avg_prompt_tokens": 38.54,
+        "avg_completion_tokens": 454.17,
+        "total_cost_usd": 0.0,
+        "cost_per_1k_requests_usd": 0.0,
+        "p50_latency_ms": 13460.88,
+        "p95_latency_ms": 23242.27
+      },
+      "hard": {
+        "requests": 55,
+        "ok": 55,
+        "truncated": 0,
+        "empty": 0,
+        "error": 0,
+        "completion_rate": 1.0,
+        "accuracy_scorable": 0.727273,
+        "accuracy_including_incomplete": 0.727273,
+        "avg_prompt_tokens": 86.44,
+        "avg_completion_tokens": 163.36,
+        "total_cost_usd": 0.0,
+        "cost_per_1k_requests_usd": 0.0,
+        "p50_latency_ms": 4760.97,
+        "p95_latency_ms": 7975.62
+      }
+    },
+    "baseline_a_strong": {
+      "faq": {
+        "requests": 215,
+        "ok": 200,
+        "truncated": 15,
+        "empty": 0,
+        "error": 0,
+        "completion_rate": 0.930233,
+        "accuracy_scorable": null,
+        "accuracy_including_incomplete": null,
+        "avg_prompt_tokens": 83.53,
+        "avg_completion_tokens": 760.83,
+        "total_cost_usd": 0.100841,
+        "cost_per_1k_requests_usd": 0.46903,
+        "p50_latency_ms": 2762.31,
+        "p95_latency_ms": 4318.9
+      },
+      "medium": {
+        "requests": 89,
+        "ok": 84,
+        "truncated": 5,
+        "empty": 0,
+        "error": 0,
+        "completion_rate": 0.94382,
+        "accuracy_scorable": null,
+        "accuracy_including_incomplete": null,
+        "avg_prompt_tokens": 84.49,
+        "avg_completion_tokens": 1230.1,
+        "total_cost_usd": 0.066815,
+        "cost_per_1k_requests_usd": 0.750735,
+        "p50_latency_ms": 3563.24,
+        "p95_latency_ms": 6182.48
+      },
+      "hard": {
+        "requests": 55,
+        "ok": 55,
+        "truncated": 0,
+        "empty": 0,
+        "error": 0,
+        "completion_rate": 1.0,
+        "accuracy_scorable": 0.963636,
+        "accuracy_including_incomplete": 0.963636,
+        "avg_prompt_tokens": 131.78,
+        "avg_completion_tokens": 208.51,
+        "total_cost_usd": 0.007968,
+        "cost_per_1k_requests_usd": 0.144873,
+        "p50_latency_ms": 1499.14,
+        "p95_latency_ms": 2431.65
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+price_checked_date: "2026-12-01"
+note: "Prices are list prices in USD per 1M tokens; the free tier is not billed."
+
+models:
+  llama3.2:3b:
+    input_per_1m: 0.0
+    output_per_1m: 0.0
+  llama3.1:8b:
+    input_per_1m: 0.0
+    output_per_1m: 0.0
+    note: "Local Ollama model"
+  openai/gpt-oss-120b:
+    input_per_1m: 0.15
+    output_per_1m: 0.60

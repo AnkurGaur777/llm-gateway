@@ -1,0 +1,21 @@
+{
+  "mix_name": "default",
+  "seed": 42,
+  "total_requests": 2000,
+  "mix_fractions": {
+    "faq": 0.6,
+    "medium": 0.25,
+    "hard": 0.15
+  },
+  "counts_by_kind": {
+    "faq": 1200,
+    "medium": 500,
+    "hard": 300
+  },
+  "counts_by_repeat_type": {
+    "fresh": 557,
+    "none": 800,
+    "paraphrase": 388,
+    "exact": 255
+  }
+}

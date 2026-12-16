@@ -1,0 +1,30 @@
+{
+  "run_name": "e2e_router",
+  "model": "auto",
+  "total_requests": 500,
+  "counts_by_status": {
+    "ok": 500
+  },
+  "avg_tokens_by_kind": {
+    "faq": {
+      "count": 300,
+      "avg_prompt_tokens": 37.4,
+      "avg_completion_tokens": 247.98
+    },
+    "hard": {
+      "count": 75,
+      "avg_prompt_tokens": 129.91,
+      "avg_completion_tokens": 237.79
+    },
+    "medium": {
+      "count": 125,
+      "avg_prompt_tokens": 39.41,
+      "avg_completion_tokens": 433.94
+    }
+  },
+  "total_prompt_tokens": 25888,
+  "total_completion_tokens": 146470,
+  "total_tokens": 172358,
+  "total_cost_usd": 0.01224,
+  "avg_latency_ms": 7782.08
+}

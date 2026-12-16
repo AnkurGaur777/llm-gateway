@@ -1,0 +1,31 @@
+{
+  "run_name": "pilot_groq_20",
+  "model": "openai/gpt-oss-120b",
+  "total_requests": 20,
+  "counts_by_status": {
+    "truncated": 13,
+    "ok": 7
+  },
+  "avg_tokens_by_kind": {
+    "faq": {
+      "count": 13,
+      "avg_prompt_tokens": 84.62,
+      "avg_completion_tokens": 276.62
+    },
+    "hard": {
+      "count": 4,
+      "avg_prompt_tokens": 144.5,
+      "avg_completion_tokens": 131.5
+    },
+    "medium": {
+      "count": 3,
+      "avg_prompt_tokens": 83.67,
+      "avg_completion_tokens": 435.33
+    }
+  },
+  "total_prompt_tokens": 1929,
+  "total_completion_tokens": 5428,
+  "total_tokens": 7357,
+  "total_cost_usd": 0.003546,
+  "avg_latency_ms": 1755.91
+}
