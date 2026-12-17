@@ -157,6 +157,42 @@ python eval/full_eval.py --out full_eval --full-run results/runs/e2e_full.jsonl
 - Costs are computed from list prices in `configs/pricing.yaml`, not billed free-tier spend.
 - Latencies depend on local hardware (CPU/local execution of `llama3.2:3b` on this PC), and `router_only` latency comes from an earlier run (`results/runs/e2e_router.jsonl`).
 
+## Load test and gateway overhead
+
+`eval/load_test.py` measures gateway overhead (`gateway - direct_stub`) against local stub upstream processes (`eval/load/stub_upstream.py`) without calling Groq or Ollama. For `auto_router`, `router.active` stays `embedding` (`data/router_model.joblib`) and `ollama_base_url` points to a second local stub so local-routed requests succeed while `local_share` (`route == "local"`) is recorded.
+
+Commands (auto-managed stubs on ports `9001`/`9002` and fresh gateway processes on port `8010`):
+
+```powershell
+python eval/load_test.py --concurrency 1,10,50,100 --requests 2000 --stub-delay-ms 0,50 --out load_baseline --seed 42
+```
+
+Or run stubs manually in separate terminals for a single delay before running `eval/load_test.py --no-spawn-stubs`:
+
+```powershell
+python -m eval.load.stub_upstream --port 9001 --delay-ms 0
+```
+
+```powershell
+python -m eval.load.stub_upstream --port 9002 --delay-ms 0
+```
+
+```powershell
+python eval/load_test.py --no-spawn-stubs --concurrency 1,10,50,100 --requests 2000 --stub-delay-ms 0 --out load_0ms --seed 42
+```
+
+| Scenario | Concurrency | Stub delay (ms) | Throughput (req/s) | p50 / p95 (ms) | Overhead p50 / p95 (ms) | Error rate |
+| --- | ---: | ---: | ---: | --- | --- | ---: |
+| `hosted_miss` | 1,10,50,100 | 0, 50 | TODO | TODO | TODO | TODO |
+| `exact_hit` | 1,10,50,100 | 0, 50 | TODO | TODO | TODO | TODO |
+| `auto_router` | 1,10,50,100 | 0, 50 | TODO | TODO | TODO | TODO |
+
+Limitations:
+- Single Uvicorn worker (`--workers 1`).
+- Load generator, stubs, and gateway share one PC, so numbers represent relative overhead rather than production capacity.
+- The stub upstream is not a real LLM provider (fixed canned responses and synthetic sleep delays).
+- The `embedding` router and semantic cache are CPU-bound (`all-MiniLM-L6-v2` on CPU).
+
 ## Datasets and licences
 
 - `PolyAI/banking77`: CC-BY-4.0 (Creative Commons Attribution 4.0 International)
