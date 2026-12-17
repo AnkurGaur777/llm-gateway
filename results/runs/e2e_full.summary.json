@@ -1,0 +1,31 @@
+{
+  "run_name": "e2e_full",
+  "model": "auto",
+  "total_requests": 500,
+  "counts_by_status": {
+    "ok": 499,
+    "truncated": 1
+  },
+  "avg_tokens_by_kind": {
+    "faq": {
+      "count": 300,
+      "avg_prompt_tokens": 37.43,
+      "avg_completion_tokens": 241.67
+    },
+    "hard": {
+      "count": 75,
+      "avg_prompt_tokens": 129.91,
+      "avg_completion_tokens": 231.13
+    },
+    "medium": {
+      "count": 125,
+      "avg_prompt_tokens": 39.34,
+      "avg_completion_tokens": 455.11
+    }
+  },
+  "total_prompt_tokens": 25890,
+  "total_completion_tokens": 146726,
+  "total_tokens": 172616,
+  "total_cost_usd": 0.011934,
+  "avg_latency_ms": 4993.3
+}

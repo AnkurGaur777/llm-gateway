@@ -1,0 +1,298 @@
+{
+  "seed": 42,
+  "resamples": 10000,
+  "workload_requests": 500,
+  "common_requests": 500,
+  "hard_requests": 75,
+  "caveat": "Quality of FAQ/medium answers was not re-judged for this run; cache effects on those are reported via hit and false-hit rates only.",
+  "latency_note": "Local model latency reflects CPU/local hardware speed on this PC.",
+  "configs": [
+    {
+      "config": "always_hosted",
+      "requests": 500,
+      "hard_requests": 75,
+      "hard_accuracy": {
+        "value": 0.933333,
+        "ci_low": 0.88,
+        "ci_high": 0.986667
+      },
+      "cost_per_1k_usd": {
+        "value": 0.488811,
+        "ci_low": 0.458091,
+        "ci_high": 0.519586
+      },
+      "hosted_share": {
+        "value": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "mean_latency_ms": {
+        "value": 3041.57,
+        "ci_low": 2897.3,
+        "ci_high": 3211.63
+      },
+      "p50_latency_ms": {
+        "value": 2801.94,
+        "ci_low": 2638.51,
+        "ci_high": 2995.23
+      },
+      "p95_latency_ms": {
+        "value": 5680.96,
+        "ci_low": 5132.7,
+        "ci_high": 5929.79
+      },
+      "truncated_count": {
+        "value": 14.0,
+        "ci_low": 7.0,
+        "ci_high": 22.0
+      },
+      "error_count": {
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      }
+    },
+    {
+      "config": "always_local",
+      "requests": 500,
+      "hard_requests": 75,
+      "hard_accuracy": {
+        "value": 0.733333,
+        "ci_low": 0.626667,
+        "ci_high": 0.826667
+      },
+      "cost_per_1k_usd": {
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      },
+      "hosted_share": {
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      },
+      "mean_latency_ms": {
+        "value": 8947.22,
+        "ci_low": 8457.21,
+        "ci_high": 9427.86
+      },
+      "p50_latency_ms": {
+        "value": 8591.78,
+        "ci_low": 7765.66,
+        "ci_high": 9374.89
+      },
+      "p95_latency_ms": {
+        "value": 18690.08,
+        "ci_low": 17659.96,
+        "ci_high": 20032.46
+      },
+      "truncated_count": {
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      },
+      "error_count": {
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      }
+    },
+    {
+      "config": "router_only",
+      "requests": 500,
+      "hard_requests": 75,
+      "hard_accuracy": {
+        "value": 0.933333,
+        "ci_low": 0.866667,
+        "ci_high": 0.986667
+      },
+      "cost_per_1k_usd": {
+        "value": 0.02448,
+        "ci_low": 0.018639,
+        "ci_high": 0.030887
+      },
+      "hosted_share": {
+        "value": 0.15,
+        "ci_low": 0.12,
+        "ci_high": 0.182
+      },
+      "mean_latency_ms": {
+        "value": 7782.08,
+        "ci_low": 7317.45,
+        "ci_high": 8253.09
+      },
+      "p50_latency_ms": {
+        "value": 7796.53,
+        "ci_low": 6954.68,
+        "ci_high": 8578.08
+      },
+      "p95_latency_ms": {
+        "value": 16383.94,
+        "ci_low": 15688.17,
+        "ci_high": 17843.58
+      },
+      "truncated_count": {
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      },
+      "error_count": {
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      }
+    },
+    {
+      "config": "router_plus_cache",
+      "requests": 500,
+      "hard_requests": 75,
+      "hard_accuracy": {
+        "value": 0.92,
+        "ci_low": 0.853333,
+        "ci_high": 0.973333
+      },
+      "cost_per_1k_usd": {
+        "value": 0.023867,
+        "ci_low": 0.01804,
+        "ci_high": 0.030227
+      },
+      "hosted_share": {
+        "value": 0.15,
+        "ci_low": 0.12,
+        "ci_high": 0.182
+      },
+      "mean_latency_ms": {
+        "value": 4993.3,
+        "ci_low": 4614.82,
+        "ci_high": 5398.06
+      },
+      "p50_latency_ms": {
+        "value": 3887.64,
+        "ci_low": 3215.9,
+        "ci_high": 5258.72
+      },
+      "p95_latency_ms": {
+        "value": 11403.16,
+        "ci_low": 10791.45,
+        "ci_high": 12148.38
+      },
+      "truncated_count": {
+        "value": 1.0,
+        "ci_low": 0.0,
+        "ci_high": 3.0
+      },
+      "error_count": {
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      }
+    }
+  ],
+  "paired_differences": {
+    "router_plus_cache_minus_always_hosted_hard_accuracy": {
+      "value": -0.013333,
+      "ci_low": -0.066667,
+      "ci_high": 0.04
+    },
+    "router_plus_cache_minus_always_hosted_cost_per_1k_usd": {
+      "value": -0.464944,
+      "ci_low": -0.497743,
+      "ci_high": -0.431989
+    },
+    "router_plus_cache_minus_router_only_cost_per_1k_usd": {
+      "value": -0.000613,
+      "ci_low": -0.00215,
+      "ci_high": 0.001069
+    }
+  },
+  "router_plus_cache_extra": {
+    "overall": {
+      "requests": 500,
+      "exact_hits": 27,
+      "semantic_hits": 47,
+      "misses": 426,
+      "hit_rate": 0.148,
+      "exact_hit_rate": 0.054,
+      "semantic_hit_rate": 0.094
+    },
+    "by_kind": {
+      "faq": {
+        "requests": 300,
+        "exact_hits": 27,
+        "semantic_hits": 46,
+        "misses": 227,
+        "hit_rate": 0.243333,
+        "exact_hit_rate": 0.09,
+        "semantic_hit_rate": 0.153333
+      },
+      "medium": {
+        "requests": 125,
+        "exact_hits": 0,
+        "semantic_hits": 1,
+        "misses": 124,
+        "hit_rate": 0.008,
+        "exact_hit_rate": 0.0,
+        "semantic_hit_rate": 0.008
+      },
+      "hard": {
+        "requests": 75,
+        "exact_hits": 0,
+        "semantic_hits": 0,
+        "misses": 75,
+        "hit_rate": 0.0,
+        "exact_hit_rate": 0.0,
+        "semantic_hit_rate": 0.0
+      }
+    },
+    "cost_avoided_vs_router_only": {
+      "total_usd": {
+        "value": 0.000307,
+        "ci_low": -0.000535,
+        "ci_high": 0.001075
+      },
+      "per_1k_usd": {
+        "value": 0.000613,
+        "ci_low": -0.001069,
+        "ci_high": 0.00215
+      }
+    },
+    "semantic_false_hits": {
+      "semantic_hits": 47,
+      "labeled_semantic_hits": 46,
+      "unlabeled_semantic_hits": 1,
+      "false_hits": 1,
+      "false_hit_rate": 0.021739,
+      "wilson_ci_95": [
+        0.003848,
+        0.113353
+      ],
+      "missing_label_fields": [
+        "medium.intent",
+        "medium.intent_and_repeat_type",
+        "medium.repeat_type"
+      ],
+      "examples": [
+        {
+          "request_id": "default-1163",
+          "kind": "faq",
+          "source_request_id": "default-0376",
+          "source_kind": "faq",
+          "prompt": "How long until my card will get here?",
+          "source_prompt": "How long until my new card gets here?"
+        }
+      ]
+    },
+    "hard_accuracy_hits_vs_misses": {
+      "cache_hits": {
+        "requests": 0,
+        "correct": 0,
+        "accuracy": null
+      },
+      "cache_misses": {
+        "requests": 75,
+        "correct": 69,
+        "accuracy": 0.92
+      }
+    }
+  }
+}

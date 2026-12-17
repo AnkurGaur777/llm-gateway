@@ -1,0 +1,5 @@
+config,requests,hard_requests,hard_accuracy,hard_accuracy_ci_low,hard_accuracy_ci_high,cost_per_1k_usd,cost_per_1k_ci_low,cost_per_1k_ci_high,hosted_share,hosted_share_ci_low,hosted_share_ci_high,mean_latency_ms,mean_latency_ci_low,mean_latency_ci_high,p50_latency_ms,p50_latency_ci_low,p50_latency_ci_high,p95_latency_ms,p95_latency_ci_low,p95_latency_ci_high,truncated_count,truncated_ci_low,truncated_ci_high,error_count,error_ci_low,error_ci_high
+always_hosted,500,75,0.933333,0.88,0.986667,0.488811,0.458091,0.519586,1.0,1.0,1.0,3041.57,2897.3,3211.63,2801.94,2638.51,2995.23,5680.96,5132.7,5929.79,14.0,7.0,22.0,0.0,0.0,0.0
+always_local,500,75,0.733333,0.626667,0.826667,0.0,0.0,0.0,0.0,0.0,0.0,8947.22,8457.21,9427.86,8591.78,7765.66,9374.89,18690.08,17659.96,20032.46,0.0,0.0,0.0,0.0,0.0,0.0
+router_only,500,75,0.933333,0.866667,0.986667,0.02448,0.018639,0.030887,0.15,0.12,0.182,7782.08,7317.45,8253.09,7796.53,6954.68,8578.08,16383.94,15688.17,17843.58,0.0,0.0,0.0,0.0,0.0,0.0
+router_plus_cache,500,75,0.92,0.853333,0.973333,0.023867,0.01804,0.030227,0.15,0.12,0.182,4993.3,4614.82,5398.06,3887.64,3215.9,5258.72,11403.16,10791.45,12148.38,1.0,0.0,3.0,0.0,0.0,0.0
