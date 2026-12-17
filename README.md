@@ -134,16 +134,28 @@ python eval/runner.py --workload data/workloads/default.sample500.jsonl --model 
 python eval/full_eval.py --out full_eval --full-run results/runs/e2e_full.jsonl
 ```
 
-| Config | Hard accuracy (95% CI) | Cost / 1k USD (95% CI) | Hosted share | Mean / p50 / p95 ms | Trunc / Err |
-| --- | --- | --- | --- | --- | --- |
-| `always_hosted` | TODO | TODO | TODO | TODO | TODO |
-| `always_local` | TODO | TODO | TODO | TODO | TODO |
-| `router_only` | TODO | TODO | TODO | TODO | TODO |
-| `router_plus_cache` | TODO | TODO | TODO | TODO | TODO |
+| Config | Hard accuracy (95% CI) | Cost / 1k USD (95% CI) | Hosted share | Mean / p50 / p95 ms | Trunc |
+| --- | --- | --- | --- | --- | ---: |
+| `always_hosted` | 0.933 [0.880, 0.987] | $0.488811 [$0.458091, $0.519586] | 1.000 | 3041.57 / 2801.94 / 5680.96 | 14 |
+| `always_local` | 0.733 [0.627, 0.827] | $0.000000 [$0.000000, $0.000000] | 0.000 | 8947.22 / 8591.78 / 18690.08 | 0 |
+| `router_only` | 0.933 [0.867, 0.987] | $0.024480 [$0.018639, $0.030887] | 0.150 | 7782.08 / 7796.53 / 16383.94 | 0 |
+| `router_plus_cache` | 0.920 [0.853, 0.973] | $0.023867 [$0.018040, $0.030227] | 0.150 | 4993.30 / 3887.64 / 11403.16 | 1 |
 
-Limitations:
-- Local model latency reflects slow local/CPU execution on this PC.
-- Quality of FAQ/medium answers was not re-judged for this run; cache effects on those are reported via hit and false-hit rates only.
+(`e2e_full` summary: 500 requests, 499 `ok`, 1 `truncated`, 172,616 total tokens, $0.011934 list-price spend, 4993.30 ms mean latency.)
+
+![Full-gateway evaluation](results/full_eval/full_eval.png)
+
+**Cache:** Across all 500 requests, `router_plus_cache` achieved a `14.8%` overall hit rate (`74/500`: `27` exact hits at `5.4%` and `47` semantic hits at `9.4%`), concentrated on `faq` (`73/300`, `24.3%`) with `1/125` (`0.8%`) on `medium` and `0/75` (`0.0%`) on `hard`. Cost avoided versus `router_only` was `$0.000613` per 1k requests (95% CI `[-$0.001069, $0.002150]`). Semantic false hits on labeled requests were `1/46` (`2.17%`, Wilson 95% CI `[0.38%, 11.34%]`), plus `1` unlabeled semantic hit on a `medium` request (`medium.intent` and `medium.repeat_type` are absent in the workload).
+
+**Headline:** Cost per 1k requests for `router_plus_cache` is `95.1%` lower than `always_hosted` (`-$0.464944` per 1k, 95% CI `[-$0.497743, -$0.431989]`). The hard-task accuracy difference versus `always_hosted` is `-1.3` percentage points (`-0.013333`, 95% CI `[-0.066667, 0.040000]`), whose interval includes zero, so there is no measurable loss on 75 hard requests. The cache saved no measurable hosted spend on this sample (`-$0.000613` per 1k vs `router_only`, 95% CI `[-$0.002150, $0.001069]`, including zero) because hits landed on FAQ requests (73 of 74 hits) that the router already sends to the free local model (and 1 medium request); its benefit is latency, though the `router_only` latency figures come from an earlier run (`results/runs/e2e_router.jsonl`), so the latency comparison is indicative. Overall the gateway is slower than `always_hosted` (mean about `5.0 s` / `4993.30 ms` vs `3.0 s` / `3041.57 ms`) because the local 3B model is slow on this PC.
+
+**Limitations:**
+- Single run of 500 requests under one seed (`seed: 42`).
+- FAQ/medium answer quality was not re-judged in this run (see the judge section: retention about 17% for 3B and 24% for 8B); cache effects on those are reported via hit and false-hit rates only.
+- The semantic false-hit Wilson 95% CI is wide (`[0.38%, 11.34%]`), and `medium` requests lack intent/paraphrase labels (`1` unlabeled semantic hit).
+- No hard requests hit the cache (`0/75`), so there is no evidence about cache effects on hard tasks.
+- Costs are computed from list prices in `configs/pricing.yaml`, not billed free-tier spend.
+- Latencies depend on local hardware (CPU/local execution of `llama3.2:3b` on this PC), and `router_only` latency comes from an earlier run (`results/runs/e2e_router.jsonl`).
 
 ## Datasets and licences
 
